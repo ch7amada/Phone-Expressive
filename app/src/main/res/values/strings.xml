@@ -16,6 +16,12 @@
     <string name="show_grouped_calls">Show grouped calls</string>
     <string name="clear_call_history">Clear call history</string>
     <string name="show_call_details">Show call details</string>
+    <string name="outgoing_call">Outgoing call</string>
+    <string name="incoming_call">Incoming call</string>
+    <string name="missed_call">Missed call</string>
+    <string name="clear_input">Clear</string>
+    <string name="swipe_to_answer_or_decline">Swipe right to accept, swipe left to decline</string>
+    <string name="unassigned">Tap to assign</string>
 
     <!-- Dialpad -->
     <string name="dialpad">Dialpad</string>
@@ -95,4 +101,18 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+
+    <!-- Appearance & About -->
+    <string name="appearance_theme">Theme</string>
+    <string name="appearance_color_palette">Color palette</string>
+    <string name="appearance_follow_system">Follow system</string>
+    <string name="appearance_palette_indigo">Indigo</string>
+    <string name="appearance_palette_teal">Teal</string>
+    <string name="appearance_palette_violet">Violet</string>
+    <string name="appearance_palette_plum">Plum</string>
+    <string name="about_description">A Material 3 Expressive redesign of Fossify Phone by ch7amada.</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="about_releases">GitHub releases</string>
+    <string name="about_upstream">Original Fossify Phone project</string>
+    <string name="about_license">GNU General Public License v3.0</string>
 </resources>

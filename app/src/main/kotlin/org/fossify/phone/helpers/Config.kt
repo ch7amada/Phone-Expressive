@@ -1,22 +1,55 @@
 package org.fossify.phone.helpers
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.net.Uri
 import android.telecom.PhoneAccountHandle
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
+import androidx.core.content.edit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.fossify.commons.helpers.BaseConfig
 import org.fossify.phone.extensions.getPhoneAccountHandleModel
 import org.fossify.phone.extensions.putPhoneAccountHandle
 import org.fossify.phone.models.SpeedDial
-import androidx.core.content.edit
 import java.util.Locale
 
 class Config(context: Context) : BaseConfig(context) {
     companion object {
+        private const val APPEARANCE_PREFS = "phone_appearance"
+        private const val THEME_MODE = "theme_mode"
+        private const val COLOR_PALETTE = "color_palette"
+
         fun newInstance(context: Context) = Config(context)
+    }
+
+    private val appearancePrefs by lazy {
+        context.getSharedPreferences(APPEARANCE_PREFS, Context.MODE_PRIVATE)
+    }
+
+    var themeMode: PhoneThemeMode
+        get() = appearancePrefs.getString(THEME_MODE, null).let { stored ->
+            PhoneThemeMode.entries.firstOrNull { it.name == stored } ?: PhoneThemeMode.System
+        }
+        set(mode) = appearancePrefs.edit { putString(THEME_MODE, mode.name) }
+
+    var colorPalette: PhonePalette
+        get() = appearancePrefs.getString(COLOR_PALETTE, null).let { stored ->
+            PhonePalette.entries.firstOrNull { it.name == stored } ?: PhonePalette.System
+        }
+        set(palette) = appearancePrefs.edit { putString(COLOR_PALETTE, palette.name) }
+
+    val appearance: PhoneAppearance
+        get() = PhoneAppearance(themeMode, colorPalette)
+
+    fun observeAppearance(onChange: (PhoneAppearance) -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            onChange(appearance)
+        }
+        appearancePrefs.registerOnSharedPreferenceChangeListener(listener)
+        onChange(appearance)
+        return { appearancePrefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     private val regionHint: String by lazy {
