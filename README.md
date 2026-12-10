@@ -1,34 +1,31 @@
-# Fossify Phone
-<img alt="Logo" src="graphics/icon.webp" width="120" />
+# Phone Expressive
 
-<a href='https://play.google.com/store/apps/details?id=org.fossify.phone'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=80/></a> <a href="https://f-droid.org/packages/org.fossify.phone/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" height=80/></a> <a href="https://apt.izzysoft.de/fdroid/index/apk/org.fossify.phone"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height=80/></a>
+**This redesign was made using AI agents.**
 
-Empower your calls, and safeguard your data. Fossify Phone redefines the mobile app experience with unmatched privacy and efficiency. Free from ads and intrusive permissions, it's designed for seamless and secure everyday communication.
+<img alt="Phone Expressive app icon" src="graphics/icon.webp" width="120" />
 
-📱 **YOUR PRIVACY, OUR PRIORITY:**  
-Welcome to the Fossify Phone App, where your digital privacy is paramount. Switch to a mobile experience that respects your data, ensuring your personal information remains secure and private.
+Phone Expressive is an unofficial Android fork of [Fossify Phone](https://github.com/FossifyOrg/Phone), redesigned with Jetpack Compose and Material 3 Expressive. It works offline and is ad-free.
 
-🚀 **SEAMLESS PERFORMANCE:**  
-The Fossify Phone App offers a fluid and responsive mobile interface, enhancing your phone's performance while safeguarding your privacy. Experience a lag-free, smooth user experience, optimized for efficiency and speed.
+**[Download the APK from GitHub Releases](https://github.com/ch7amada/Phone-Expressive/releases/latest)** · Requires Android 8.0 or later.
 
-🌐 **OPEN-SOURCE ASSURANCE:**  
-With the Fossify Phone App, transparency is at your fingertips. Built on an open-source foundation, our app allows you to review our code on GitHub, fostering trust and a community committed to privacy.
+Download the `.apk` from the release assets and open it on your device. You can export your call history from Settings and import the backup whenever you switch devices or reinstall.
 
-🖼️ **TAILOR-MADE CUSTOMIZATION:**  
-Customize your mobile experience with the Fossify Phone App. Adjust your app settings for a personalized interface, from thematic designs to functional preferences. Enjoy a user interface that's intuitive and uniquely yours.
+## Features
 
-🔋 **EFFICIENT RESOURCE MANAGEMENT:**  
-The Fossify Phone App is designed for optimal resource usage, contributing to extended battery life. It's light on your phone's resources, ensuring your device runs efficiently with minimized battery drain.
+- **Contacts** displays your address book with alphabetical indexing, search, sorting, and source filtering.
+- **Favorites** provides quick access to starred contacts in list or grid view with custom ordering.
+- **Call History** groups incoming, outgoing, and missed calls by day with call details, SIM badges, number blocking, and backup export/import.
+- **Dialpad & Calls** support T9 contact matching, speed dial, dual-SIM selection, in-call controls, and conference call management.
+- **Appearance** includes light and dark modes, system colors, and curated palettes.
 
-Download the Fossify Phone App now and step into a mobile world where privacy seamlessly blends with functionality. Your journey towards a safer, personalized mobile experience starts here.
+## Screenshots
 
-➡️ Explore more Fossify apps: https://www.fossify.org<br>
-➡️ Open-Source Code: https://www.github.com/FossifyOrg<br>
-➡️ Join the community on Reddit: https://www.reddit.com/r/Fossify<br>
-➡️ Connect on Telegram: https://t.me/Fossify
+Captured on the Android emulator from the debug APK.
 
-<div align="center">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" width="30%">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" width="30%">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_en-US.png" width="30%">
-</div>
+| Contacts | Favorites | Call History | Dialpad |
+| --- | --- | --- | --- |
+| ![Contacts list](graphics/screenshots/contacts.png) | ![Favorite contacts](graphics/screenshots/favorites.png) | ![Call history](graphics/screenshots/recents.png) | ![Dialpad with T9 matches](graphics/screenshots/dialpad.png) |
+
+## Upstream and license
+
+The original app is maintained by Fossify. Phone Expressive is licensed under GPL-3.0. [Fossify Phone source](https://github.com/FossifyOrg/Phone) · [License](LICENSE)
