@@ -1,0 +1,6 @@
+Phone Expressive 1.11.1-expressive.2
+
+• Keep dialpad and in-call actions reachable on compact screens and at large text sizes
+• Scope bulk "Select all" in Contacts, Favorites, and Call History to visible search results
+• Preserve dialpad input and in-call keypad state across configuration changes
+• Improve accessibility labels, keyboard inset handling, and dismissible overlay permission prompt
