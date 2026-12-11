@@ -1,0 +1,5 @@
+First Phone Expressive release, based on Fossify Phone 1.11.1.
+
+• Redesigned with Jetpack Compose and Material 3 Expressive across Contacts, Favorites, Call History, Dialpad, Calls, Settings, and About
+• Added appearance picker with light/dark modes, system colors, and curated palettes
+• Added Material Expressive app icon and separate Android package ID so it installs alongside Fossify Phone
