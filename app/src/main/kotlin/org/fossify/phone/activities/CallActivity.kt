@@ -48,6 +48,9 @@ import org.fossify.phone.models.CallContact
 
 class CallActivity : SimpleActivity() {
     companion object {
+        private const val DIALPAD_VISIBLE = "dialpad_visible"
+        private const val DTMF_INPUT = "dtmf_input"
+
         fun getStartIntent(context: Context): Intent {
             return Intent(context, CallActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT or
@@ -79,7 +82,11 @@ class CallActivity : SimpleActivity() {
             return
         }
 
-        uiState = CallUiState(disableSwipeToAnswer = config.disableSwipeToAnswer)
+        uiState = CallUiState(
+            disableSwipeToAnswer = config.disableSwipeToAnswer,
+            isDialpadVisible = savedInstanceState?.getBoolean(DIALPAD_VISIBLE) ?: false,
+            dtmfInput = savedInstanceState?.getString(DTMF_INPUT).orEmpty(),
+        )
 
         audioManager.mode = AudioManager.MODE_IN_CALL
         addLockScreenFlags()
@@ -122,9 +129,6 @@ class CallActivity : SimpleActivity() {
                             uiState = uiState.copy(dtmfInput = uiState.dtmfInput.dropLast(1))
                         }
                     },
-                    onKeypadClear = {
-                        uiState = uiState.copy(dtmfInput = "")
-                    },
                 )
 
                 if (showAudioRouteSheet && supportedRoutes.isNotEmpty()) {
@@ -149,6 +153,12 @@ class CallActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         updateState()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(DIALPAD_VISIBLE, uiState.isDialpadVisible)
+        outState.putString(DTMF_INPUT, uiState.dtmfInput)
     }
 
     override fun onDestroy() {

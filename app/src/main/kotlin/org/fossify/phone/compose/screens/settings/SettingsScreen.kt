@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -40,7 +39,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -436,28 +434,13 @@ private fun AppearancePanel(
         contentColor = colors.onPrimary,
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(CommonsR.string.color_customization),
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { heading() },
-                    style = MaterialTheme.typography.headlineMediumEmphasized,
-                )
-                Surface(
-                    shape = MaterialShapes.Cookie6Sided.toShape(),
-                    color = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer,
-                ) {
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(CommonsR.drawable.ic_edit_vector), contentDescription = null)
-                    }
-                }
-            }
+            Text(
+                text = stringResource(CommonsR.string.color_customization),
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .semantics { heading() },
+                style = MaterialTheme.typography.headlineMediumEmphasized,
+            )
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 AppearanceConnectedRow(colors.surfaceContainerLow, colors.onSurface, first = true) {
                     AppearanceActionRow(

@@ -7,10 +7,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,11 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +31,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Backspace
@@ -50,17 +52,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -69,9 +72,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.R
 import org.fossify.phone.compose.components.ContactAvatar
@@ -112,6 +112,14 @@ private val DialpadRows: List<List<DialpadKeySpec>> = listOf(
     ),
 )
 
+private val SymbolRows = listOf(
+    listOf(
+        DialpadKeySpec('*', longPressCapable = false, contentDescRes = R.string.asterisk),
+        DialpadKeySpec('+', longPressCapable = false),
+        DialpadKeySpec('#', longPressCapable = false, contentDescRes = R.string.hashtag),
+    ),
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DialpadScreen(
@@ -134,6 +142,8 @@ fun DialpadScreen(
     onContactAvatarClick: (Contact) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val compactTopBar = LocalWindowInfo.current.containerDpSize.width < 360.dp || largeText
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -154,6 +164,8 @@ fun DialpadScreen(
                     Text(
                         text = stringResource(R.string.dialpad),
                         style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 },
                 actions = {
@@ -162,23 +174,30 @@ fun DialpadScreen(
                         enter = fadeIn(),
                         exit = fadeOut(),
                     ) {
-                        FilledTonalButton(
-                            onClick = onAddContactClick,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            modifier = Modifier.padding(end = 12.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PersonAdd,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.create_new_contact),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        val addContactLabel = stringResource(R.string.create_new_contact)
+                        if (compactTopBar) {
+                            IconButton(onClick = onAddContactClick) {
+                                Icon(Icons.Rounded.PersonAdd, contentDescription = addContactLabel)
+                            }
+                        } else {
+                            FilledTonalButton(
+                                onClick = onAddContactClick,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(end = 12.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PersonAdd,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = addContactLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 },
@@ -188,9 +207,11 @@ fun DialpadScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
         ) {
             val isWide = maxWidth >= 680.dp
+            val compact = maxHeight < 520.dp || largeText
 
             if (isWide) {
                 Row(
@@ -214,6 +235,7 @@ fun DialpadScreen(
                         hasRussianLocale = hasRussianLocale,
                         dialpadVibration = dialpadVibration,
                         areMultipleSimsAvailable = areMultipleSimsAvailable,
+                        compact = compact,
                         onKeyPressDown = onKeyPressDown,
                         onKeyRelease = onKeyRelease,
                         onKeyLongPress = onKeyLongPress,
@@ -243,6 +265,7 @@ fun DialpadScreen(
                         hasRussianLocale = hasRussianLocale,
                         dialpadVibration = dialpadVibration,
                         areMultipleSimsAvailable = areMultipleSimsAvailable,
+                        compact = compact,
                         onKeyPressDown = onKeyPressDown,
                         onKeyRelease = onKeyRelease,
                         onKeyLongPress = onKeyLongPress,
@@ -340,6 +363,7 @@ private fun DialpadSheet(
     hasRussianLocale: Boolean,
     dialpadVibration: Boolean,
     areMultipleSimsAvailable: Boolean,
+    compact: Boolean,
     onKeyPressDown: (Char) -> Unit,
     onKeyRelease: (Char) -> Unit,
     onKeyLongPress: (Char) -> Unit,
@@ -349,19 +373,8 @@ private fun DialpadSheet(
     onCallLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptic = LocalHapticFeedback.current
     val phoneColors = LocalPhoneColors.current
-    val numberScrollState = rememberScrollState()
-
-    LaunchedEffect(input) {
-        numberScrollState.animateScrollTo(numberScrollState.maxValue)
-    }
-
-    val dynamicFontSize = when {
-        input.length > 16 -> 22.sp
-        input.length > 12 -> 28.sp
-        else -> 34.sp
-    }
+    val keys = if (hideDialpadNumbers) SymbolRows else DialpadRows
 
     Surface(
         modifier = modifier,
@@ -372,131 +385,54 @@ private fun DialpadSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp)
-                .navigationBarsPadding(),
+                .padding(horizontal = 18.dp, vertical = if (compact) 8.dp else 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
+            DialpadNumber(
+                input = input,
+                compact = compact,
+                dialpadVibration = dialpadVibration,
+                onBackspace = onBackspace,
+                onClearAll = onClearAll,
+            )
+
+            Spacer(modifier = Modifier.height(if (compact) 4.dp else 10.dp))
+
+            Column(
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .fillMaxWidth()
-                    .height(58.dp)
-                    .padding(horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .horizontalScroll(numberScrollState),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = input,
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontSize = dynamicFontSize,
-                            fontWeight = FontWeight.Medium,
-                            letterSpacing = 1.sp,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                    )
-                }
-
-                AnimatedVisibility(
-                    visible = input.isNotEmpty(),
-                    enter = fadeIn(),
-                    exit = fadeOut(),
-                ) {
-                    val backspaceDesc = stringResource(R.string.clear_input)
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .combinedClickable(
-                                onClick = {
-                                    if (dialpadVibration) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    }
-                                    onBackspace()
-                                },
-                                onLongClick = {
-                                    if (dialpadVibration) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    }
-                                    onClearAll()
-                                },
-                            )
-                            .semantics {
-                                role = Role.Button
-                                contentDescription = backspaceDesc
-                            },
-                        contentAlignment = Alignment.Center,
+                keys.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.Backspace,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            if (hideDialpadNumbers) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    listOf(
-                        DialpadKeySpec('*', longPressCapable = false, contentDescRes = R.string.asterisk),
-                        DialpadKeySpec('+', longPressCapable = false),
-                        DialpadKeySpec('#', longPressCapable = false, contentDescRes = R.string.hashtag),
-                    ).forEach { keySpec ->
-                        ExpressiveDialKey(
-                            spec = keySpec,
-                            hasRussianLocale = false,
-                            dialpadVibration = dialpadVibration,
-                            onPressDown = { onKeyPressDown(keySpec.digit) },
-                            onRelease = { onKeyRelease(keySpec.digit) },
-                            onLongPress = {},
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    DialpadRows.forEach { row ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            row.forEach { keySpec ->
-                                ExpressiveDialKey(
-                                    spec = keySpec,
-                                    hasRussianLocale = hasRussianLocale,
-                                    dialpadVibration = dialpadVibration,
-                                    onPressDown = { onKeyPressDown(keySpec.digit) },
-                                    onRelease = { onKeyRelease(keySpec.digit) },
-                                    onLongPress = { onKeyLongPress(keySpec.digit) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
+                        row.forEach { keySpec ->
+                            ExpressiveDialKey(
+                                spec = keySpec,
+                                hasRussianLocale = hasRussianLocale,
+                                dialpadVibration = dialpadVibration,
+                                onPressDown = { onKeyPressDown(keySpec.digit) },
+                                onRelease = { onKeyRelease(keySpec.digit) },
+                                onLongPress = { onKeyLongPress(keySpec.digit) },
+                                modifier = Modifier.weight(1f),
+                                compact = compact,
+                            )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(if (compact) 8.dp else 14.dp))
 
             val callDescription = stringResource(R.string.call_number)
             Surface(
                 modifier = Modifier
                     .width(124.dp)
-                    .height(64.dp)
+                    .height(if (compact) 52.dp else 64.dp)
                     .clip(CircleShape)
                     .combinedClickable(
                         onClick = onCallClick,
@@ -523,6 +459,94 @@ private fun DialpadSheet(
     }
 }
 
+@Composable
+private fun DialpadNumber(
+    input: String,
+    compact: Boolean,
+    dialpadVibration: Boolean,
+    onBackspace: () -> Unit,
+    onClearAll: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val numberScrollState = rememberScrollState()
+
+    LaunchedEffect(input) {
+        numberScrollState.animateScrollTo(numberScrollState.maxValue)
+    }
+
+    val dynamicFontSize = when {
+        input.length > 16 -> 22.sp
+        input.length > 12 -> 28.sp
+        else -> 34.sp
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (compact) 48.dp else 58.dp)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(numberScrollState),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = input,
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = dynamicFontSize,
+                    lineHeight = dynamicFontSize * 1.15f,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 1.sp,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
+
+        AnimatedVisibility(
+            visible = input.isNotEmpty(),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            val backspaceDesc = stringResource(R.string.clear_input)
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        onClick = {
+                            if (dialpadVibration) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            onBackspace()
+                        },
+                        onLongClick = {
+                            if (dialpadVibration) {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                            onClearAll()
+                        },
+                    )
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = backspaceDesc
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveDialKey(
@@ -531,12 +555,15 @@ fun ExpressiveDialKey(
     dialpadVibration: Boolean,
     onPressDown: () -> Unit,
     onRelease: () -> Unit,
-    onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongPress: (() -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
     val reducedMotion = LocalReducedMotion.current
-    var isPressed by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val longPress = onLongPress?.takeIf { spec.longPressCapable }
 
     val cornerRadius by animateDpAsState(
         targetValue = if (isPressed) 14.dp else 28.dp,
@@ -564,82 +591,102 @@ fun ExpressiveDialKey(
 
     val a11yDescription = spec.contentDescRes?.let { stringResource(it) }
         ?: if (spec.letters.isNotBlank()) "${spec.digit}, ${spec.letters}" else spec.digit.toString()
+    val longPressLabel = if (longPress != null) {
+        stringResource(if (spec.digit == '0') R.string.dialpad_enter_plus else R.string.speed_dial)
+    } else {
+        null
+    }
 
     val shape = RoundedCornerShape(if (reducedMotion) 24.dp else cornerRadius)
 
     Surface(
         modifier = modifier
-            .height(64.dp)
+            .height(if (compact) 48.dp else 64.dp)
             .clip(shape)
-            .semantics {
-                role = Role.Button
-                contentDescription = a11yDescription
-            }
-            .pointerInput(spec.digit, spec.longPressCapable, dialpadVibration) {
-                coroutineScope {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        isPressed = true
-                        if (dialpadVibration) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
+            .combinedClickable(
+                role = Role.Button,
+                interactionSource = interactionSource,
+                hapticFeedbackEnabled = dialpadVibration,
+                onLongClickLabel = longPressLabel,
+                onLongClick = longPress?.let { action ->
+                    {
                         onPressDown()
-
-                        val longPressJob = if (spec.longPressCapable) {
-                            launch {
-                                delay(viewConfiguration.longPressTimeoutMillis)
-                                if (dialpadVibration) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                }
-                                onLongPress()
-                            }
-                        } else {
-                            null
-                        }
-
-                        waitForUpOrCancellation()
-                        longPressJob?.cancel()
-                        isPressed = false
+                        action()
                         onRelease()
                     }
-                }
-            },
+                },
+                onClick = {
+                    if (dialpadVibration) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    onPressDown()
+                    onRelease()
+                },
+            )
+            .semantics { contentDescription = a11yDescription },
         shape = shape,
         color = bgColor,
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = spec.digit.toString(),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 27.sp,
-                    lineHeight = 28.sp,
-                ),
-                color = contentColor,
-            )
-            val lettersLabel = buildString {
-                if (spec.letters.isNotEmpty()) append(spec.letters)
-                if (hasRussianLocale && spec.russianLetters.isNotEmpty()) {
-                    if (isNotEmpty()) append(" · ")
-                    append(spec.russianLetters)
-                }
-            }
-            if (lettersLabel.isNotEmpty()) {
-                Text(
-                    text = lettersLabel,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = if (hasRussianLocale && spec.russianLetters.isNotEmpty()) 9.sp else 11.sp,
-                        letterSpacing = 0.6.sp,
-                    ),
-                    color = contentColor.copy(alpha = 0.72f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        DialKeyLabels(spec, hasRussianLocale, contentColor, compact)
+    }
+}
+
+@Composable
+private fun DialKeyLabels(
+    spec: DialpadKeySpec,
+    hasRussianLocale: Boolean,
+    contentColor: Color,
+    compact: Boolean,
+) {
+    val labels: @Composable () -> Unit = {
+        Text(
+            text = spec.digit.toString(),
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Medium,
+                fontSize = if (compact) 24.sp else 27.sp,
+                lineHeight = if (compact) 24.sp else 28.sp,
+            ),
+            color = contentColor,
+            maxLines = 1,
+        )
+        val lettersLabel = buildString {
+            if (spec.letters.isNotEmpty()) append(spec.letters)
+            if (hasRussianLocale && spec.russianLetters.isNotEmpty()) {
+                if (isNotEmpty()) append(" · ")
+                append(spec.russianLetters)
             }
         }
+        if (lettersLabel.isNotEmpty()) {
+            val letterSize = if (hasRussianLocale && spec.russianLetters.isNotEmpty()) 9.sp else 11.sp
+            Text(
+                text = lettersLabel,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = letterSize,
+                    letterSpacing = 0.6.sp,
+                ),
+                color = contentColor.copy(alpha = 0.72f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = if (compact) TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = letterSize) else null,
+            )
+        }
+    }
+    val labelModifier = Modifier
+        .fillMaxSize()
+        .clearAndSetSemantics {}
+    if (compact) {
+        Row(
+            modifier = labelModifier.padding(horizontal = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+            content = { labels() },
+        )
+    } else {
+        Column(
+            modifier = labelModifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            content = { labels() },
+        )
     }
 }

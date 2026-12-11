@@ -19,6 +19,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,14 +27,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.automirrored.rounded.CallMerge
@@ -155,7 +159,6 @@ fun CallScreen(
     onManageConference: () -> Unit,
     onKeypadChar: (Char) -> Unit,
     onKeypadBackspace: () -> Unit,
-    onKeypadClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val phoneColors = LocalPhoneColors.current
@@ -169,81 +172,88 @@ fun CallScreen(
         ),
     )
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(backgroundBrush)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
+        val compact = maxHeight < 560.dp || LocalDensity.current.fontScale >= 1.5f
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(
+                    horizontal = if (compact) 16.dp else 24.dp,
+                    vertical = if (compact) 8.dp else 16.dp,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AnimatedVisibility(visible = state.hasSecondCallOnHold) {
-                OnHoldBanner(
-                    callerName = state.onHoldCallerName,
-                    enabled = state.isTwoCallActionsEnabled && !state.isCallEnded,
-                    onSwap = onSwapCalls,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
-            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    AnimatedVisibility(visible = state.hasSecondCallOnHold) {
+                        OnHoldBanner(
+                            callerName = state.onHoldCallerName,
+                            enabled = state.isTwoCallActionsEnabled && !state.isCallEnded,
+                            onSwap = onSwapCalls,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
 
-            Spacer(modifier = Modifier.weight(0.45f))
+                    Spacer(modifier = Modifier.weight(0.45f))
 
-            CallerIdentityHero(
-                state = state,
-                compact = state.isDialpadVisible,
-            )
+                    CallerIdentityHero(
+                        state = state,
+                        showAvatar = !state.isDialpadVisible && !compact,
+                        compact = compact,
+                    )
 
-            Spacer(modifier = Modifier.weight(0.55f))
+                    Spacer(modifier = Modifier.weight(0.55f))
 
-            AnimatedContent(
-                targetState = Triple(state.isRinging, state.isDialpadVisible, state.hasSecondCallOnHold),
-                label = "CallControlsTransition",
-                modifier = Modifier.fillMaxWidth(),
-            ) { (ringing, showKeypad, twoCalls) ->
-                when {
-                    ringing -> {
-                        if (state.disableSwipeToAnswer) {
-                            IncomingCallButtonsRow(
-                                onDecline = onEndCall,
-                                onAccept = onAcceptCall,
-                            )
-                        } else {
-                            IncomingCallSwipeControl(
-                                onDecline = onEndCall,
-                                onAccept = onAcceptCall,
-                            )
+                    if (!state.isRinging) {
+                        AnimatedContent(
+                            targetState = state.isDialpadVisible to state.hasSecondCallOnHold,
+                            label = "CallControlsTransition",
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { (showKeypad, twoCalls) ->
+                            if (showKeypad) {
+                                InCallKeypadPanel(
+                                    dtmfInput = state.dtmfInput,
+                                    onKeyPress = onKeypadChar,
+                                    onBackspace = onKeypadBackspace,
+                                    onHide = onToggleDialpad,
+                                    compact = compact,
+                                )
+                            } else {
+                                OngoingCallControlsGrid(
+                                    state = state,
+                                    twoCalls = twoCalls,
+                                    onToggleMute = onToggleMute,
+                                    onToggleAudioRoute = onToggleAudioRoute,
+                                    onToggleDialpad = onToggleDialpad,
+                                    onToggleHold = onToggleHold,
+                                    onAddCall = onAddCall,
+                                    onSwapCalls = onSwapCalls,
+                                    onMergeCalls = onMergeCalls,
+                                    onManageConference = onManageConference,
+                                )
+                            }
                         }
                     }
+                }
+            }
 
-                    showKeypad -> {
-                        InCallKeypadPanel(
-                            dtmfInput = state.dtmfInput,
-                            onKeyPress = onKeypadChar,
-                            onBackspace = onKeypadBackspace,
-                            onClear = onKeypadClear,
-                            onHide = onToggleDialpad,
-                        )
-                    }
-
-                    else -> {
-                        OngoingCallControlsGrid(
-                            state = state,
-                            twoCalls = twoCalls,
-                            onToggleMute = onToggleMute,
-                            onToggleAudioRoute = onToggleAudioRoute,
-                            onToggleDialpad = onToggleDialpad,
-                            onToggleHold = onToggleHold,
-                            onAddCall = onAddCall,
-                            onSwapCalls = onSwapCalls,
-                            onMergeCalls = onMergeCalls,
-                            onManageConference = onManageConference,
-                        )
-                    }
+            if (state.isRinging) {
+                if (state.disableSwipeToAnswer) {
+                    IncomingCallButtonsRow(onDecline = onEndCall, onAccept = onAcceptCall)
+                } else {
+                    IncomingCallSwipeControl(onDecline = onEndCall, onAccept = onAcceptCall)
                 }
             }
 
@@ -253,7 +263,7 @@ fun CallScreen(
                 exit = if (reducedMotion) fadeOut() else fadeOut() + slideOutVertically { it / 2 },
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(modifier = Modifier.height(22.dp))
+                    Spacer(modifier = Modifier.height(if (compact) 8.dp else 22.dp))
                     Button(
                         onClick = onEndCall,
                         enabled = !state.isCallEnded,
@@ -262,10 +272,10 @@ fun CallScreen(
                             containerColor = phoneColors.declineCallContainer,
                             contentColor = phoneColors.onDeclineCallContainer,
                         ),
-                        contentPadding = PaddingValues(horizontal = 36.dp, vertical = 18.dp),
+                        contentPadding = PaddingValues(0.dp),
                         modifier = Modifier
                             .width(156.dp)
-                            .height(66.dp),
+                            .height(if (compact) 52.dp else 66.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CallEnd,
@@ -273,7 +283,7 @@ fun CallScreen(
                             modifier = Modifier.size(30.dp),
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (!compact) Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
@@ -283,6 +293,7 @@ fun CallScreen(
 @Composable
 private fun CallerIdentityHero(
     state: CallUiState,
+    showAvatar: Boolean,
     compact: Boolean,
 ) {
     val reducedMotion = LocalReducedMotion.current
@@ -290,7 +301,7 @@ private fun CallerIdentityHero(
 
     val haloScale: Float
     val haloRotation: Float
-    if (state.isRinging && !reducedMotion) {
+    if (showAvatar && state.isRinging && !reducedMotion) {
         val transition = rememberInfiniteTransition(label = "RingingHalo")
         val animatedScale by transition.animateFloat(
             initialValue = 0.96f,
@@ -321,7 +332,7 @@ private fun CallerIdentityHero(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        AnimatedVisibility(visible = !compact) {
+        AnimatedVisibility(visible = showAvatar) {
             Box(
                 modifier = Modifier
                     .padding(bottom = 20.dp)
@@ -379,14 +390,14 @@ private fun CallerIdentityHero(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(if (compact) 4.dp else 12.dp))
 
         Text(
             text = state.callerName.ifBlank { stringResource(R.string.unknown_caller) },
-            style = if (compact) {
-                MaterialTheme.typography.headlineMedium
-            } else {
-                MaterialTheme.typography.displaySmall
+            style = when {
+                compact -> MaterialTheme.typography.titleLarge
+                showAvatar -> MaterialTheme.typography.displaySmall
+                else -> MaterialTheme.typography.headlineMedium
             },
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -912,8 +923,8 @@ private fun InCallKeypadPanel(
     dtmfInput: String,
     onKeyPress: (Char) -> Unit,
     onBackspace: () -> Unit,
-    onClear: () -> Unit,
     onHide: () -> Unit,
+    compact: Boolean,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -923,13 +934,16 @@ private fun InCallKeypadPanel(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(
+                    horizontal = if (compact) 10.dp else 14.dp,
+                    vertical = if (compact) 6.dp else 12.dp,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(44.dp),
+                    .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onHide) {
@@ -959,9 +973,9 @@ private fun InCallKeypadPanel(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(if (compact) 2.dp else 6.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp)) {
                 InCallKeypadRows.forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -974,10 +988,13 @@ private fun InCallKeypadPanel(
                                 dialpadVibration = true,
                                 onPressDown = { onKeyPress(spec.digit) },
                                 onRelease = {},
-                                onLongPress = {
-                                    if (spec.digit == '0') onKeyPress('+')
-                                },
                                 modifier = Modifier.weight(1f),
+                                onLongPress = if (spec.digit == '0') {
+                                    { onKeyPress('+') }
+                                } else {
+                                    null
+                                },
+                                compact = compact,
                             )
                         }
                     }

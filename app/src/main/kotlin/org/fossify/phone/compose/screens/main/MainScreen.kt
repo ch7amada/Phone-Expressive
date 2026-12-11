@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -94,7 +95,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -143,6 +149,8 @@ fun MainScreen(
     actions: MainScreenActions,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val tabs = state.visibleTabs.ifEmpty { listOf(MainTab.CONTACTS, MainTab.FAVORITES, MainTab.RECENTS) }
     val safeInitial = initialTabIndex.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
     val pagerState = rememberPagerState(initialPage = safeInitial, pageCount = { tabs.size })
@@ -171,7 +179,7 @@ fun MainScreen(
         }
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize().imePadding()) {
         val isWide = maxWidth >= 600.dp
         val isNarrow = maxWidth < 360.dp
 
@@ -274,18 +282,25 @@ fun MainScreen(
                         onSelectAll = {
                             when (currentTab) {
                                 MainTab.RECENTS -> {
-                                    selectedCallIds = state.recentCalls
+                                    selectedCallIds = buildRecentsDayGroups(
+                                        context, state.recentCalls, state.searchQuery,
+                                    )
+                                        .flatMap { it.calls }
                                         .filterNot { it.isUnknownNumber }
                                         .map { it.id }
                                         .toSet()
                                 }
 
                                 MainTab.FAVORITES -> {
-                                    selectedContactIds = state.favorites.map { it.rawId }.toSet()
+                                    selectedContactIds = filterFavorites(state.favorites, state.searchQuery)
+                                        .map { it.rawId }
+                                        .toSet()
                                 }
 
                                 MainTab.CONTACTS -> {
-                                    selectedContactIds = state.contacts.map { it.rawId }.toSet()
+                                    selectedContactIds = filterContacts(state.contacts, state.searchQuery)
+                                        .map { it.rawId }
+                                        .toSet()
                                 }
                             }
                         },
@@ -347,6 +362,10 @@ fun MainScreen(
             }
         }
 
+        val snackbarHost: @Composable () -> Unit = {
+            if (!imeVisible) SnackbarHost(snackbarHostState)
+        }
+
         if (isWide) {
             Row(modifier = Modifier.fillMaxSize()) {
                 if (tabs.size > 1) {
@@ -354,18 +373,20 @@ fun MainScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         header = {
                             Spacer(modifier = Modifier.height(8.dp))
-                            FloatingActionButton(
-                                onClick = actions::onLaunchDialpad,
-                                shape = RoundedCornerShape(18.dp),
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Dialpad,
-                                    contentDescription = stringResource(R.string.dialpad),
-                                )
+                            if (!imeVisible) {
+                                FloatingActionButton(
+                                    onClick = actions::onLaunchDialpad,
+                                    shape = RoundedCornerShape(18.dp),
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Dialpad,
+                                        contentDescription = stringResource(R.string.dialpad),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
                         },
                         modifier = Modifier.fillMaxHeight(),
                     ) {
@@ -396,9 +417,9 @@ fun MainScreen(
                     modifier = Modifier.weight(1f),
                     containerColor = MaterialTheme.colorScheme.surface,
                     topBar = topBar,
-                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                    snackbarHost = snackbarHost,
                     floatingActionButton = {
-                        if (tabs.size <= 1) {
+                        if (!imeVisible && tabs.size <= 1) {
                             DialpadFab(onClick = actions::onLaunchDialpad)
                         }
                     },
@@ -413,12 +434,12 @@ fun MainScreen(
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,
                 topBar = topBar,
-                snackbarHost = { SnackbarHost(snackbarHostState) },
+                snackbarHost = snackbarHost,
                 floatingActionButton = {
-                    DialpadFab(onClick = actions::onLaunchDialpad)
+                    if (!imeVisible) DialpadFab(onClick = actions::onLaunchDialpad)
                 },
                 bottomBar = {
-                    if (tabs.size > 1) {
+                    if (!imeVisible && tabs.size > 1) {
                         FloatingBottomNavigationBar(
                             tabs = tabs,
                             activeTabIndex = pagerState.targetPage,
@@ -451,8 +472,7 @@ private fun FloatingBottomNavigationBar(
     val colors = MaterialTheme.colorScheme
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val dockShape = CircleShape
-    val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime)
-        .union(WindowInsets.displayCutout)
+    val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
 
     Box(
@@ -562,6 +582,7 @@ private fun ExpressiveSearchTopBar(
     onMoreApps: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val searchLabel = stringResource(R.string.search)
 
     Box(
         modifier = Modifier
@@ -597,7 +618,8 @@ private fun ExpressiveSearchTopBar(
                 ) {
                     if (query.isEmpty()) {
                         Text(
-                            text = stringResource(R.string.search),
+                            text = searchLabel,
+                            modifier = Modifier.clearAndSetSemantics {},
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -612,7 +634,9 @@ private fun ExpressiveSearchTopBar(
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = searchLabel },
                     )
                 }
 

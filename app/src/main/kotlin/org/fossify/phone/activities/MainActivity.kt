@@ -205,11 +205,12 @@ class MainActivity : SimpleActivity() {
                         val result = snackbarHostState.showSnackbar(
                             message = overlayPromptText,
                             actionLabel = okText,
+                            withDismissAction = true,
                             duration = SnackbarDuration.Indefinite,
                         )
                         shouldPromptOverlay = false
+                        config.wasOverlaySnackbarConfirmed = true
                         if (result == SnackbarResult.ActionPerformed) {
-                            config.wasOverlaySnackbarConfirmed = true
                             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                         }
                     }

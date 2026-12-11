@@ -39,6 +39,10 @@ import org.fossify.phone.models.SpeedDial
 import java.util.Locale
 
 class DialpadActivity : SimpleActivity() {
+    private companion object {
+        const val DIALED_INPUT = "dialed_input"
+    }
+
     private var allContacts = ArrayList<Contact>()
     private var speedDialValues = ArrayList<SpeedDial>()
     private var privateCursor: Cursor? = null
@@ -75,7 +79,12 @@ class DialpadActivity : SimpleActivity() {
         privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         toneGeneratorHelper = ToneGeneratorHelper(this, DIALPAD_TONE_LENGTH_MS)
 
-        checkDialIntent()
+        val restoredInput = savedInstanceState?.getString(DIALED_INPUT)
+        if (restoredInput == null) {
+            checkDialIntent()
+        } else {
+            dialedInput = restoredInput
+        }
 
         ContactsHelper(this).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
             gotContacts(contacts)
@@ -128,6 +137,11 @@ class DialpadActivity : SimpleActivity() {
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(DIALED_INPUT, dialedInput)
     }
 
     override fun onDestroy() {
