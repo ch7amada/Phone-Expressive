@@ -160,13 +160,22 @@ interface CommonsPackageParameters : InstrumentationParameters {
     val applicationId: Property<String>
 }
 
-// Commons uses its package prefix for startup branding and storage permission prompts.
+// Commons uses hardcoded Fossify package IDs for branding, storage prompts,
+// default dialer checks, call intent dispatch, blocked numbers, and private contacts.
 abstract class CommonsPackageVisitor : AsmClassVisitorFactory<CommonsPackageParameters> {
-    override fun isInstrumentable(classData: ClassData) =
-        classData.className == "org.fossify.commons.activities.BaseSimpleActivity"
+    override fun isInstrumentable(classData: ClassData) = classData.className in setOf(
+        "org.fossify.commons.activities.BaseSimpleActivity",
+        "org.fossify.commons.extensions.ActivityKt",
+        "org.fossify.commons.extensions.ContextKt",
+        "org.fossify.commons.activities.ManageBlockedNumbersActivity",
+        "org.fossify.commons.helpers.MyContactsContentProvider\$Companion",
+    )
 
     override fun createClassVisitor(classContext: ClassContext, nextClassVisitor: ClassVisitor): ClassVisitor {
         val appId = parameters.get().applicationId.get()
+        val baseAppId = appId.removeSuffix(".debug")
+        val className = classContext.currentClassData.className
+
         return object : ClassVisitor(Opcodes.ASM9, nextClassVisitor) {
             override fun visitMethod(
                 access: Int,
@@ -176,20 +185,49 @@ abstract class CommonsPackageVisitor : AsmClassVisitorFactory<CommonsPackagePara
                 exceptions: Array<out String>?,
             ): MethodVisitor {
                 val method = super.visitMethod(access, name, descriptor, signature, exceptions)
-                when (name) {
-                    "onCreate",
-                    "handleAndroidSAFDialog",
-                    "handleSAFCreateDocumentDialogSdk30",
-                    "handleSAFDialog",
-                    "handleSAFDialogSdk30" -> Unit
-                    else -> return method
-                }
-
-                return object : MethodVisitor(Opcodes.ASM9, method) {
-                    override fun visitLdcInsn(value: Any?) {
-                        super.visitLdcInsn(if (value == "org.fossify" || value == "org.fossify.") appId else value)
+                return when (className) {
+                    "org.fossify.commons.activities.BaseSimpleActivity" -> when (name) {
+                        "onCreate",
+                        "handleAndroidSAFDialog",
+                        "handleSAFCreateDocumentDialogSdk30",
+                        "handleSAFDialog",
+                        "handleSAFDialogSdk30" -> rewriteLdc(method) { value ->
+                            if (value == "org.fossify" || value == "org.fossify.") appId else value
+                        }
+                        else -> method
                     }
+
+                    "org.fossify.commons.extensions.ActivityKt" -> if (name.startsWith("launchCallIntent")) {
+                        rewriteLdc(method) { value ->
+                            if (value == "org.fossify.phone" || value == "org.fossify.phone.debug") appId else value
+                        }
+                    } else {
+                        method
+                    }
+
+                    "org.fossify.commons.extensions.ContextKt" -> if (name == "isDefaultDialer") {
+                        rewriteLdc(method) { value ->
+                            if (value == "org.fossify.phone") baseAppId else value
+                        }
+                    } else {
+                        method
+                    }
+
+                    "org.fossify.commons.activities.ManageBlockedNumbersActivity",
+                    "org.fossify.commons.helpers.MyContactsContentProvider\$Companion" -> rewriteLdc(method) { value ->
+                        if (value == "org.fossify.phone") baseAppId else value
+                    }
+
+                    else -> method
                 }
+            }
+        }
+    }
+
+    private fun rewriteLdc(method: MethodVisitor, transform: (Any?) -> Any?): MethodVisitor {
+        return object : MethodVisitor(Opcodes.ASM9, method) {
+            override fun visitLdcInsn(value: Any?) {
+                super.visitLdcInsn(transform(value))
             }
         }
     }
