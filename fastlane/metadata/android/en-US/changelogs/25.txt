@@ -1,0 +1,5 @@
+Phone Expressive 1.11.1-expressive.3
+
+• Fix "No appropriate app found" error when placing calls from the Call History, Contacts, Favorites, and Dialpad screens
+• Fix default dialer detection, blocked numbers caller ID prompt, and private contacts lookup for the Phone Expressive package ID
+• Route dial fallback to DialpadActivity when CALL_PHONE permission is not granted
