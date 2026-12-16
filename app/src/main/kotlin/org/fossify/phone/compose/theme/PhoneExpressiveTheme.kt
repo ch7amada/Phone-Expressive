@@ -80,6 +80,10 @@ private val DarkPhoneSemanticColors = PhoneSemanticColors(
     onHoldContent = Color(0xFFFFE082),
 )
 
+internal fun phoneSemanticColors(darkTheme: Boolean): PhoneSemanticColors {
+    return if (darkTheme) DarkPhoneSemanticColors else LightPhoneSemanticColors
+}
+
 val LocalPhoneColors = staticCompositionLocalOf { LightPhoneSemanticColors }
 val LocalReducedMotion = staticCompositionLocalOf { false }
 internal val LocalPhoneAppearance = compositionLocalOf { PhoneAppearance() }

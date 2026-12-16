@@ -71,7 +71,7 @@ fun ContactAvatar(
     }
 
     val (containerColor, contentColor) = avatarTonalColors(name)
-    val initials = extractInitials(name)
+    val initials = extractContactInitials(name)
 
     val clickableModifier = if (onClick != null) {
         Modifier.clickable(
@@ -138,7 +138,7 @@ private fun avatarTonalColors(seedText: String): Pair<Color, Color> {
     return buckets[index]
 }
 
-private fun extractInitials(raw: String): String {
+internal fun extractContactInitials(raw: String): String {
     val cleaned = raw.trim()
     if (cleaned.isEmpty()) return ""
     val parts = cleaned.split(Regex("\\s+")).filter { it.isNotEmpty() }

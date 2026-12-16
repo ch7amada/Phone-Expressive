@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.core.os.postDelayed
 import org.fossify.commons.extensions.getFormattedDuration
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.helpers.MINUTE_SECONDS
 import org.fossify.commons.helpers.isOreoMr1Plus
 import org.fossify.commons.helpers.isOreoPlus
 import org.fossify.phone.R
@@ -64,7 +63,6 @@ class CallActivity : SimpleActivity() {
     private var isMicrophoneOff = false
     private var isCallEnded = false
     private var callContact: CallContact? = null
-    private var proximityWakeLock: PowerManager.WakeLock? = null
     private var screenOnWakeLock: PowerManager.WakeLock? = null
     private var callDuration = 0
     private val callDurationHandler = Handler(Looper.getMainLooper())
@@ -165,7 +163,6 @@ class CallActivity : SimpleActivity() {
         super.onDestroy()
         callDurationHandler.removeCallbacks(updateCallDurationTask)
         CallManager.removeListener(callCallback)
-        disableProximitySensor()
 
         if (screenOnWakeLock?.isHeld == true) {
             screenOnWakeLock?.release()
@@ -213,12 +210,6 @@ class CallActivity : SimpleActivity() {
             audioRoute = route,
             hasBluetoothRoute = routes.contains(AudioRoute.BLUETOOTH),
         )
-
-        if (isSpeakerOn) {
-            disableProximitySensor()
-        } else {
-            enableProximitySensor()
-        }
     }
 
     private fun toggleMicrophone() {
@@ -244,7 +235,6 @@ class CallActivity : SimpleActivity() {
             }
 
             Call.STATE_ACTIVE -> {
-                enableProximitySensor()
                 uiState = uiState.copy(isRinging = false, isOnHold = false)
                 callDurationHandler.removeCallbacks(updateCallDurationTask)
                 callDurationHandler.post(updateCallDurationTask)
@@ -256,7 +246,6 @@ class CallActivity : SimpleActivity() {
 
             Call.STATE_DISCONNECTED -> endCall()
             Call.STATE_CONNECTING, Call.STATE_DIALING -> {
-                enableProximitySensor()
                 uiState = uiState.copy(
                     isRinging = false,
                     statusText = getString(R.string.dialing),
@@ -365,7 +354,6 @@ class CallActivity : SimpleActivity() {
 
     private fun endCall() {
         CallManager.reject()
-        disableProximitySensor()
         showAudioRouteSheet = false
 
         if (isCallEnded) {
@@ -470,23 +458,6 @@ class CallActivity : SimpleActivity() {
             )
             screenOnWakeLock?.acquire(5 * 1000L)
         } catch (_: Exception) {
-        }
-    }
-
-    private fun enableProximitySensor() {
-        if (!config.disableProximitySensor && (proximityWakeLock == null || proximityWakeLock?.isHeld == false)) {
-            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-            proximityWakeLock = powerManager.newWakeLock(
-                PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK,
-                "org.fossify.phone:wake_lock",
-            )
-            proximityWakeLock?.acquire(60 * MINUTE_SECONDS * 1000L)
-        }
-    }
-
-    private fun disableProximitySensor() {
-        if (proximityWakeLock?.isHeld == true) {
-            proximityWakeLock?.release()
         }
     }
 }

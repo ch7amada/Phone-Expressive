@@ -44,9 +44,11 @@ import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.launchAccountsConfiguration
 import org.fossify.phone.helpers.ALL_TABS_MASK
+import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.PhonePalette
 import org.fossify.phone.helpers.PhoneThemeMode
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.services.CallService
 import org.fossify.phone.models.RecentCall
 import java.util.Locale
 import kotlin.system.exitProcess
@@ -164,6 +166,7 @@ class SettingsActivity : SimpleActivity() {
 
             override fun onToggleDisableProximitySensor(enabled: Boolean) {
                 config.disableProximitySensor = enabled
+                (CallManager.inCallService as? CallService)?.updateProximitySensor()
                 refreshState()
             }
 
