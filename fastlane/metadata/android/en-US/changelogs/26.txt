@@ -1,0 +1,5 @@
+Phone Expressive 1.11.1-expressive.4
+
+• Replace legacy call notification with Material 3 Expressive CallStyle notification and tonal caller avatar
+• Run CallService as a phoneCall foreground service for reliable call notifications and status bar call chips
+• Move proximity sensor handling to CallService so the screen turns off near your ear even after answering from the notification or leaving the call screen
