@@ -509,6 +509,11 @@ class MainActivity : SimpleActivity() {
         }
 
         override fun onOpenFilter() = openFilterSourcesSheet()
+
+        override fun onClearSourceFilter() {
+            config.ignoredContactSources = hashSetOf()
+            refreshAllData(invalidateRecents = true)
+        }
         override fun onOpenViewType() {
             activeModal = MainModal.ViewType
         }
@@ -898,6 +903,7 @@ class MainActivity : SimpleActivity() {
             cachedContacts = ArrayList(merged)
             runOnUiThread {
                 uiState = uiState.copy(
+                    sourcesFiltered = config.ignoredContactSources.isNotEmpty(),
                     contacts = merged,
                     favorites = orderedFavorites,
                     isLoadingContacts = false,

@@ -60,7 +60,6 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.ViewColumn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -79,8 +78,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -123,6 +121,7 @@ interface MainScreenActions {
     fun onClearCallHistory()
     fun onOpenSort(showCustomSorting: Boolean)
     fun onOpenFilter()
+    fun onClearSourceFilter()
     fun onOpenViewType()
     fun onOpenColumnCount()
     fun onRequestContactsPermission()
@@ -186,6 +185,7 @@ fun MainScreen(
         val tabContent: @Composable (Modifier, Dp) -> Unit = { contentModifier, bottomContentPadding ->
             HorizontalPager(
                 state = pagerState,
+                userScrollEnabled = !hasSelection,
                 modifier = contentModifier.fillMaxSize(),
                 beyondViewportPageCount = 1,
             ) { page ->
@@ -265,11 +265,11 @@ fun MainScreen(
             }
         }
 
+        val showNavigation = !hasSelection && !imeVisible
         val topBar: @Composable () -> Unit = {
             AnimatedContent(targetState = hasSelection, label = "TopBarTransition") { selecting ->
                 if (selecting) {
                     SelectionTopBar(
-                        currentTab = currentTab,
                         selectedCount = if (currentTab == MainTab.RECENTS) {
                             selectedCallIds.size
                         } else {
@@ -304,42 +304,6 @@ fun MainScreen(
                                 }
                             }
                         },
-                        onSendSms = {
-                            if (currentTab == MainTab.RECENTS) {
-                                val selected = state.recentCalls.filter { it.id in selectedCallIds }
-                                selectedCallIds = emptySet()
-                                actions.onMultiSendSmsCalls(selected)
-                            } else {
-                                val source = if (currentTab == MainTab.FAVORITES) state.favorites else state.contacts
-                                val selected = source.filter { it.rawId in selectedContactIds }
-                                selectedContactIds = emptySet()
-                                actions.onMultiSendSmsContacts(selected)
-                            }
-                        },
-                        onBlock = if (currentTab == MainTab.RECENTS) {
-                            {
-                                val selected = state.recentCalls.filter { it.id in selectedCallIds }
-                                selectedCallIds = emptySet()
-                                actions.onMultiBlockCalls(selected)
-                            }
-                        } else {
-                            null
-                        },
-                        onDelete = if (currentTab != MainTab.FAVORITES) {
-                            {
-                                if (currentTab == MainTab.RECENTS) {
-                                    val selected = state.recentCalls.filter { it.id in selectedCallIds }
-                                    selectedCallIds = emptySet()
-                                    actions.onMultiDeleteCalls(selected)
-                                } else {
-                                    val selected = state.contacts.filter { it.rawId in selectedContactIds }
-                                    selectedContactIds = emptySet()
-                                    actions.onMultiDeleteContacts(selected)
-                                }
-                            }
-                        } else {
-                            null
-                        },
                     )
                 } else {
                     ExpressiveSearchTopBar(
@@ -362,31 +326,89 @@ fun MainScreen(
             }
         }
 
+        val header: @Composable () -> Unit = {
+            Column {
+                topBar()
+                if (state.sourcesFiltered && currentTab != MainTab.RECENTS) {
+                    TextButton(
+                        onClick = actions::onClearSourceFilter,
+                        enabled = !hasSelection,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    ) {
+                        Icon(Icons.Rounded.FilterList, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.show_all_sources))
+                    }
+                }
+            }
+        }
+
+        val selectionBar: @Composable () -> Unit = {
+            if (hasSelection) {
+                SelectionToolbar(
+                    onSendSms = {
+                        if (currentTab == MainTab.RECENTS) {
+                            val selected = state.recentCalls.filter { it.id in selectedCallIds }
+                            selectedCallIds = emptySet()
+                            actions.onMultiSendSmsCalls(selected)
+                        } else {
+                            val source = if (currentTab == MainTab.FAVORITES) state.favorites else state.contacts
+                            val selected = source.filter { it.rawId in selectedContactIds }
+                            selectedContactIds = emptySet()
+                            actions.onMultiSendSmsContacts(selected)
+                        }
+                    },
+                    onBlock = if (currentTab == MainTab.RECENTS) {
+                        {
+                            val selected = state.recentCalls.filter { it.id in selectedCallIds }
+                            selectedCallIds = emptySet()
+                            actions.onMultiBlockCalls(selected)
+                        }
+                    } else {
+                        null
+                    },
+                    onDelete = if (currentTab != MainTab.FAVORITES) {
+                        {
+                            if (currentTab == MainTab.RECENTS) {
+                                val selected = state.recentCalls.filter { it.id in selectedCallIds }
+                                selectedCallIds = emptySet()
+                                actions.onMultiDeleteCalls(selected)
+                            } else {
+                                val selected = state.contacts.filter { it.rawId in selectedContactIds }
+                                selectedContactIds = emptySet()
+                                actions.onMultiDeleteContacts(selected)
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+
         val snackbarHost: @Composable () -> Unit = {
             if (!imeVisible) SnackbarHost(snackbarHostState)
         }
 
         if (isWide) {
             Row(modifier = Modifier.fillMaxSize()) {
-                if (tabs.size > 1) {
+                if (showNavigation && tabs.size > 1) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         header = {
                             Spacer(modifier = Modifier.height(8.dp))
-                            if (!imeVisible) {
-                                FloatingActionButton(
-                                    onClick = actions::onLaunchDialpad,
-                                    shape = RoundedCornerShape(18.dp),
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Dialpad,
-                                        contentDescription = stringResource(R.string.dialpad),
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
+                            FloatingActionButton(
+                                onClick = actions::onLaunchDialpad,
+                                shape = RoundedCornerShape(18.dp),
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Dialpad,
+                                    contentDescription = stringResource(R.string.dialpad),
+                                )
                             }
+                            Spacer(modifier = Modifier.height(8.dp))
                         },
                         modifier = Modifier.fillMaxHeight(),
                     ) {
@@ -416,10 +438,11 @@ fun MainScreen(
                 Scaffold(
                     modifier = Modifier.weight(1f),
                     containerColor = MaterialTheme.colorScheme.surface,
-                    topBar = topBar,
+                    topBar = header,
+                    bottomBar = selectionBar,
                     snackbarHost = snackbarHost,
                     floatingActionButton = {
-                        if (!imeVisible && tabs.size <= 1) {
+                        if (showNavigation && tabs.size <= 1) {
                             DialpadFab(onClick = actions::onLaunchDialpad)
                         }
                     },
@@ -433,13 +456,14 @@ fun MainScreen(
         } else {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,
-                topBar = topBar,
+                topBar = header,
                 snackbarHost = snackbarHost,
                 floatingActionButton = {
-                    if (!imeVisible) DialpadFab(onClick = actions::onLaunchDialpad)
+                    if (showNavigation) DialpadFab(onClick = actions::onLaunchDialpad)
                 },
                 bottomBar = {
-                    if (!imeVisible && tabs.size > 1) {
+                    selectionBar()
+                    if (showNavigation && tabs.size > 1) {
                         FloatingBottomNavigationBar(
                             tabs = tabs,
                             activeTabIndex = pagerState.targetPage,
@@ -770,69 +794,76 @@ private fun ExpressiveSearchTopBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SelectionTopBar(
-    currentTab: MainTab,
     selectedCount: Int,
     onClearSelection: () -> Unit,
     onSelectAll: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .height(56.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onClearSelection) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.cancel))
+            }
+            Text(
+                text = selectedCount.toString(),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onSelectAll) {
+                Icon(Icons.Rounded.SelectAll, stringResource(R.string.select_all))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectionToolbar(
     onSendSms: () -> Unit,
     onBlock: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            actionIconContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-        navigationIcon = {
-            IconButton(onClick = onClearSelection) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.cancel),
-                )
-            }
-        },
-        title = {
-            Text(
-                text = selectedCount.toString(),
-                style = MaterialTheme.typography.titleLarge,
-            )
-        },
-        actions = {
-            IconButton(onClick = onSelectAll) {
-                Icon(
-                    imageVector = Icons.Rounded.SelectAll,
-                    contentDescription = stringResource(R.string.select_all),
-                )
-            }
-            IconButton(onClick = onSendSms) {
-                Icon(
-                    imageVector = Icons.Rounded.Sms,
-                    contentDescription = stringResource(R.string.send_sms),
-                )
-            }
-            if (onBlock != null && currentTab == MainTab.RECENTS) {
-                IconButton(onClick = onBlock) {
+    Box(
+        modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+            Row(modifier = Modifier.padding(4.dp)) {
+                IconButton(onClick = onSendSms) {
                     Icon(
-                        imageVector = Icons.Rounded.Block,
-                        contentDescription = stringResource(R.string.block_number),
+                        imageVector = Icons.Rounded.Sms,
+                        contentDescription = stringResource(R.string.send_sms),
                     )
                 }
-            }
-            if (onDelete != null) {
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = stringResource(R.string.delete),
-                    )
+                if (onBlock != null) {
+                    IconButton(onClick = onBlock) {
+                        Icon(
+                            imageVector = Icons.Rounded.Block,
+                            contentDescription = stringResource(R.string.block_number),
+                        )
+                    }
+                }
+                if (onDelete != null) {
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = stringResource(R.string.delete),
+                        )
+                    }
                 }
             }
-        },
-    )
+        }
+    }
 }
 
 private fun tabIcon(tab: MainTab, selected: Boolean): ImageVector {

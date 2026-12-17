@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -105,14 +104,18 @@ fun ContactAvatar(
                 modifier = Modifier.fillMaxSize(),
             )
         } else if (initials.isNotEmpty()) {
-            val fontSize = (size.value * 0.38f).coerceIn(13f, 38f).sp
+            // Keep the monogram inside the avatar while the adjacent name scales with text settings.
+            val fontSize = with(LocalDensity.current) {
+                val ratio = if (initials.length == 1) 0.42f else 0.36f
+                (size * ratio).coerceAtMost(38.dp).toSp()
+            }
             Text(
                 text = initials,
                 color = contentColor,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = fontSize,
-                    fontWeight = FontWeight.SemiBold,
-                ),
+                style = MaterialTheme.typography.titleMedium,
+                fontSize = fontSize,
+                lineHeight = fontSize * 1.2f,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
         } else {

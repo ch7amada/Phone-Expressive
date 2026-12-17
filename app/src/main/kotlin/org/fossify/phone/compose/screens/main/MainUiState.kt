@@ -51,6 +51,7 @@ data class MainUiState(
     val formatPhoneNumbers: Boolean = false,
     val isCustomFavoritesOrder: Boolean = false,
     val isGooglePlayBuild: Boolean = false,
+    val sourcesFiltered: Boolean = false,
     val searchQuery: String = "",
 )
 

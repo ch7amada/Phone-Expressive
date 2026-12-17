@@ -116,4 +116,5 @@
     <string name="about_releases">GitHub releases</string>
     <string name="about_upstream">Original Fossify Phone project</string>
     <string name="about_license">GNU General Public License v3.0</string>
+    <string name="show_all_sources">Show all contact sources</string>
 </resources>
