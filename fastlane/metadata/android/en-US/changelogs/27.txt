@@ -1,0 +1,3 @@
+- Select contacts or calls to replace tabs and the dialpad with actions for your selection. The count stays at the top.
+- Show all contact sources with one tap when a source filter is active.
+- See matching initials, avatar colors and selection checks in Phone and Contacts.
