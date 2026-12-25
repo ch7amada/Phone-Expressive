@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +32,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -142,7 +142,7 @@ fun DialpadScreen(
     onContactAvatarClick: (Contact) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val largeText = LocalDensity.current.fontScale >= 1.3f
     val compactTopBar = LocalWindowInfo.current.containerDpSize.width < 360.dp || largeText
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -408,7 +408,9 @@ private fun DialpadSheet(
             ) {
                 keys.forEach { row ->
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
                     ) {
                         row.forEach { keySpec ->
@@ -419,7 +421,9 @@ private fun DialpadSheet(
                                 onPressDown = { onKeyPressDown(keySpec.digit) },
                                 onRelease = { onKeyRelease(keySpec.digit) },
                                 onLongPress = { onKeyLongPress(keySpec.digit) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                                 compact = compact,
                             )
                         }
@@ -602,7 +606,7 @@ fun ExpressiveDialKey(
 
     Surface(
         modifier = modifier
-            .height(if (compact) 48.dp else 64.dp)
+            .heightIn(min = if (compact) 48.dp else 64.dp)
             .clip(shape)
             .combinedClickable(
                 role = Role.Button,
@@ -644,7 +648,7 @@ private fun DialKeyLabels(
             text = spec.digit.toString(),
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontWeight = FontWeight.Normal,
-                fontSize = if (compact) 28.sp else 34.sp,
+                fontSize = if (compact) 24.sp else 34.sp,
                 lineHeight = if (compact) 28.sp else 36.sp,
             ),
             color = contentColor,
@@ -668,16 +672,16 @@ private fun DialKeyLabels(
                 color = contentColor.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = if (compact) TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = letterSize) else null,
             )
         }
     }
     val labelModifier = Modifier
-        .fillMaxSize()
+        .fillMaxWidth()
+        .padding(horizontal = 4.dp, vertical = 4.dp)
         .clearAndSetSemantics {}
     if (compact) {
         Row(
-            modifier = labelModifier.padding(horizontal = 4.dp),
+            modifier = labelModifier,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
             content = { labels() },

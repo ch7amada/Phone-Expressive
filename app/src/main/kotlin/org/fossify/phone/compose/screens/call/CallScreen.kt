@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -151,7 +153,7 @@ fun CallScreen(
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        val compact = maxHeight < 560.dp || LocalDensity.current.fontScale >= 1.5f
+        val compact = maxHeight < 560.dp || LocalDensity.current.fontScale >= 1.3f
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -718,7 +720,9 @@ private fun InCallKeypadPanel(
             Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
                 InCallKeypadRows.forEach { row ->
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         row.forEach { spec ->
@@ -728,7 +732,9 @@ private fun InCallKeypadPanel(
                                 dialpadVibration = true,
                                 onPressDown = { onKeyPress(spec.digit) },
                                 onRelease = {},
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                                 onLongPress = if (spec.digit == '0') {
                                     { onKeyPress('+') }
                                 } else {
