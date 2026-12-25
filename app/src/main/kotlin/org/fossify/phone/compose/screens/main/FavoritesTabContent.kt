@@ -29,14 +29,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -191,8 +192,6 @@ private fun FavoriteGridCard(
 ) {
     val shape = MaterialTheme.shapes.large
     val nameStyle = MaterialTheme.typography.titleSmall
-    // Room for two lines, so tiles in a row keep the same height.
-    val nameHeight = with(LocalDensity.current) { (nameStyle.lineHeight * 2).toDp() }
 
     Surface(
         modifier = Modifier
@@ -238,10 +237,17 @@ private fun FavoriteGridCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(nameHeight)
                     .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                // Reserves two lines, so tiles in a row keep the same height. Text has to measure this itself:
+                // with nonlinear font scaling, line heights converted from sp come out too small.
+                Text(
+                    text = "",
+                    style = nameStyle,
+                    minLines = 2,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
                 HighlightedText(
                     text = contact.getNameToDisplay(),
                     query = query,

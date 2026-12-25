@@ -247,7 +247,11 @@ private fun AlphabetIndexRail(
     val currentOnSelectLetter by rememberUpdatedState(onSelectLetter)
     val currentOnRelease by rememberUpdatedState(onRelease)
     var heightPx by remember { mutableIntStateOf(0) }
-    val lineHeightPx = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toPx() }
+    val letterStyle = MaterialTheme.typography.labelSmall
+    // With nonlinear font scaling, Text scales its line height by the font size instead of converting it from sp.
+    val lineHeightPx = with(LocalDensity.current) {
+        letterStyle.fontSize.toPx() * (letterStyle.lineHeight.value / letterStyle.fontSize.value)
+    }
     // Every letter stays selectable, but only as many are drawn as fit.
     val drawEvery = if (heightPx == 0) 1 else ceil(lineHeightPx * letters.size / heightPx).toInt().coerceAtLeast(1)
 
@@ -305,7 +309,7 @@ private fun AlphabetIndexRail(
                 if (index % drawEvery == 0) {
                     Text(
                         text = letter,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = letterStyle,
                         color = if (letter == activeLetter) {
                             MaterialTheme.colorScheme.primary
                         } else {
