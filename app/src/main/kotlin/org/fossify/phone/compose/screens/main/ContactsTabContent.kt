@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -51,6 +52,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -273,6 +275,8 @@ private fun AlphabetIndexRail(
                 awaitEachGesture {
                     var selectedIndex = -1
                     fun select(change: PointerInputChange) {
+                        change.consume()
+                        if (size.height <= 0) return
                         val index = (change.position.y / size.height * letters.size)
                             .toInt()
                             .coerceIn(0, letters.lastIndex)
@@ -280,13 +284,12 @@ private fun AlphabetIndexRail(
                             selectedIndex = index
                             currentOnSelectLetter(letters[index])
                         }
-                        change.consume()
                     }
 
-                    val down = awaitFirstDown()
+                    val start = awaitTapOrVerticalDrag() ?: return@awaitEachGesture
                     try {
-                        select(down)
-                        drag(down.id, ::select)
+                        select(start)
+                        if (start.pressed) drag(start.id, ::select)
                     } finally {
                         currentOnRelease()
                     }
@@ -312,6 +315,24 @@ private fun AlphabetIndexRail(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Returns the change that ends a tap or starts a vertical drag, or null for anything else. Nothing is consumed
+ * before that, so horizontal swipes still reach the pager or the system back gesture.
+ */
+private suspend fun AwaitPointerEventScope.awaitTapOrVerticalDrag(): PointerInputChange? {
+    val down = awaitFirstDown()
+    while (true) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+        // A cancelled gesture arrives as an already consumed change.
+        if (change == null || change.isConsumed) return null
+        val moved = change.position - down.position
+        when {
+            moved.getDistance() > viewConfiguration.touchSlop -> return change.takeIf { abs(moved.y) >= abs(moved.x) }
+            !change.pressed -> return change
         }
     }
 }

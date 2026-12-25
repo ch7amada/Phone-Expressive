@@ -1,6 +1,7 @@
 package org.fossify.phone.compose.screens.main
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +43,7 @@ import org.fossify.phone.compose.components.ContactAvatar
 import org.fossify.phone.compose.components.HighlightedText
 
 private val AvatarSize = 44.dp
+private val AvatarTouchSize = 48.dp
 
 /** The plain contact row shared by the Contacts tab and the Favorites list. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -86,10 +91,10 @@ internal fun ContactListRow(
                 name = contact.getNameToDisplay(),
                 photoUri = contact.photoUri,
                 isSelected = isSelected,
-                onClick = if (isSelectionMode) onClick else onAvatarClick,
+                onClick = if (isSelectionMode) null else onAvatarClick,
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 HighlightedText(
@@ -128,23 +133,41 @@ internal fun ContactListRow(
     }
 }
 
+/** A 44dp avatar in a 48dp touch target. Without [onClick] it is decorative and taps go to the row. */
 @Composable
 internal fun SelectableAvatar(
     name: String,
     photoUri: String?,
     isSelected: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
-    if (isSelected) {
-        SelectionCheck(size = AvatarSize, iconSize = 24.dp)
+    val label = stringResource(R.string.view_contact_details)
+    val clickModifier = if (onClick != null && !isSelected) {
+        Modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }
     } else {
-        ContactAvatar(
-            name = name,
-            photoUri = photoUri,
-            size = AvatarSize,
-            contentDescriptionText = stringResource(R.string.view_contact_details),
-            onClick = onClick,
-        )
+        Modifier
+    }
+
+    Box(
+        modifier = Modifier
+            .size(AvatarTouchSize)
+            .clip(CircleShape)
+            .then(clickModifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (isSelected) {
+            SelectionCheck(size = AvatarSize, iconSize = 24.dp)
+        } else {
+            ContactAvatar(
+                name = name,
+                photoUri = photoUri,
+                // The row already reads the name, so the initials would only repeat it.
+                modifier = Modifier.clearAndSetSemantics {},
+                size = AvatarSize,
+            )
+        }
     }
 }
 

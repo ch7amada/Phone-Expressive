@@ -170,6 +170,15 @@ fun MainScreen(
         actions.onTabSelected(pagerState.currentPage, currentTab)
     }
 
+    // A refresh can regroup calls or drop contacts. Rows hidden only by the search stay selected.
+    LaunchedEffect(visibleCalls) {
+        selectedCallIds = selectedCallIds intersect visibleCalls.map { it.id }.toSet()
+    }
+    LaunchedEffect(state.contacts, state.favorites) {
+        val source = if (currentTab == MainTab.FAVORITES) state.favorites else state.contacts
+        selectedContactIds = selectedContactIds intersect source.map { it.rawId }.toSet()
+    }
+
     BackHandler(enabled = hasSelection || state.searchQuery.isNotEmpty()) {
         when {
             hasSelection -> {
@@ -253,10 +262,11 @@ fun MainScreen(
                                 selectedCallIds = emptySet()
                             },
                             onRowClick = { call ->
-                                if (selectedCallIds.isNotEmpty()) {
-                                    selectedCallIds = toggleSelection(selectedCallIds, call.id)
-                                } else {
-                                    actions.onRecentMoreClick(call)
+                                when {
+                                    selectedCallIds.isEmpty() -> actions.onRecentMoreClick(call)
+                                    !call.isUnknownNumber -> {
+                                        selectedCallIds = toggleSelection(selectedCallIds, call.id)
+                                    }
                                 }
                             },
                             onRowLongClick = { call ->

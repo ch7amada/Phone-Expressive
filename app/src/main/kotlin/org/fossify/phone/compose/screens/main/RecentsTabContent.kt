@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.rounded.CallMade
 import androidx.compose.material.icons.automirrored.rounded.CallMissed
 import androidx.compose.material.icons.automirrored.rounded.CallReceived
 import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -240,6 +239,7 @@ private fun RecentCallRow(
             .clip(shape)
             .semantics { selected = isSelected }
             .combinedClickable(
+                enabled = !isSelectionMode || !call.isUnknownNumber,
                 onClickLabel = if (isSelectionMode) null else stringResource(R.string.more_options),
                 onClick = onClick,
                 onLongClick = if (call.isUnknownNumber) null else onLongClick,
@@ -257,10 +257,10 @@ private fun RecentCallRow(
                 name = rawName,
                 photoUri = call.photoUri,
                 isSelected = isSelected,
-                onClick = if (isSelectionMode || call.isUnknownNumber) onClick else onAvatarClick,
+                onClick = if (isSelectionMode || call.isUnknownNumber) null else onAvatarClick,
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
