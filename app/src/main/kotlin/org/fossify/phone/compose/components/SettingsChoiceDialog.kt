@@ -59,9 +59,9 @@ internal fun SettingsChoiceDialog(
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(20.dp)
+                    .padding(24.dp)
                     .selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = title,
@@ -77,12 +77,12 @@ internal fun SettingsChoiceDialog(
                     val first = index == 0
                     val last = index == options.lastIndex
                     val topCorner by animateDpAsState(
-                        targetValue = if (selected) 16.dp else if (first) 20.dp else 6.dp,
+                        targetValue = if (selected) 16.dp else if (first) 24.dp else 4.dp,
                         animationSpec = if (reducedMotion) snap() else motion.fastSpatialSpec(),
                         label = "Choice top corner",
                     )
                     val bottomCorner by animateDpAsState(
-                        targetValue = if (selected) 16.dp else if (last) 20.dp else 6.dp,
+                        targetValue = if (selected) 16.dp else if (last) 24.dp else 4.dp,
                         animationSpec = if (reducedMotion) snap() else motion.fastSpatialSpec(),
                         label = "Choice bottom corner",
                     )
@@ -103,7 +103,7 @@ internal fun SettingsChoiceDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 52.dp)
+                                .heightIn(min = 48.dp)
                                 .selectable(selected = selected, role = Role.RadioButton) {
                                     onDismiss()
                                     onSelect(option.value)

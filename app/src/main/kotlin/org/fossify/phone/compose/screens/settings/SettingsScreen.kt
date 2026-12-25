@@ -1,8 +1,6 @@
 package org.fossify.phone.compose.screens.settings
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,18 +18,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -46,14 +41,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.fossify.phone.R
@@ -64,9 +54,7 @@ import org.fossify.phone.compose.components.SettingsChoiceDialog
 import org.fossify.phone.compose.components.segmentedItemShape
 import org.fossify.phone.compose.components.segmentedPositionFor
 import org.fossify.phone.compose.theme.LocalPhoneAppearance
-import org.fossify.phone.compose.theme.connectedRowShape
 import org.fossify.phone.compose.theme.phoneColorScheme
-import org.fossify.phone.helpers.PhoneAppearance
 import org.fossify.phone.helpers.PhonePalette
 import org.fossify.phone.helpers.PhoneThemeMode
 import org.fossify.commons.R as CommonsR
@@ -127,6 +115,7 @@ private sealed interface SettingRowSpec {
     data class Clickable(
         val title: String,
         val subtitle: String? = null,
+        val trailingContent: (@Composable () -> Unit)? = null,
         val onClick: () -> Unit,
     ) : SettingRowSpec
 
@@ -168,6 +157,20 @@ fun SettingsScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var appearanceChoiceMenu by rememberSaveable { mutableStateOf<AppearanceChoiceMenu?>(null) }
     val appearance = LocalPhoneAppearance.current
+
+    val appearanceRows = listOf<SettingRowSpec>(
+        SettingRowSpec.Clickable(
+            title = stringResource(R.string.appearance_theme),
+            subtitle = stringResource(appearance.mode.label),
+            onClick = { appearanceChoiceMenu = AppearanceChoiceMenu.Theme },
+        ),
+        SettingRowSpec.Clickable(
+            title = stringResource(R.string.appearance_color_palette),
+            subtitle = stringResource(appearance.palette.label),
+            trailingContent = { PaletteSwatches(appearance.palette) },
+            onClick = { appearanceChoiceMenu = AppearanceChoiceMenu.Palette },
+        ),
+    )
 
     val generalRows = buildList<SettingRowSpec> {
         if (state.showUseEnglish) {
@@ -355,10 +358,9 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
             ) {
                 item(key = "sec_color") {
-                    AppearancePanel(
-                        appearance = appearance,
-                        onChooseTheme = { appearanceChoiceMenu = AppearanceChoiceMenu.Theme },
-                        onChoosePalette = { appearanceChoiceMenu = AppearanceChoiceMenu.Palette },
+                    SettingsSectionCard(
+                        title = stringResource(CommonsR.string.color_customization),
+                        rows = appearanceRows,
                     )
                 }
                 item(key = "sec_general") {
@@ -417,113 +419,14 @@ fun SettingsScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun AppearancePanel(
-    appearance: PhoneAppearance,
-    onChooseTheme: () -> Unit,
-    onChoosePalette: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp),
-        shape = RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
-        color = colors.primary,
-        contentColor = colors.onPrimary,
-    ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = stringResource(CommonsR.string.color_customization),
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .semantics { heading() },
-                style = MaterialTheme.typography.headlineMediumEmphasized,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                AppearanceConnectedRow(colors.surfaceContainerLow, colors.onSurface, first = true) {
-                    AppearanceActionRow(
-                        label = R.string.appearance_theme,
-                        summary = stringResource(appearance.mode.label),
-                        onClick = onChooseTheme,
-                    )
-                }
-                AppearanceConnectedRow(colors.surfaceContainerLow, colors.onSurface, last = true) {
-                    AppearanceActionRow(
-                        label = R.string.appearance_color_palette,
-                        summary = stringResource(appearance.palette.label),
-                        trailingContent = { PaletteSwatches(appearance.palette) },
-                        onClick = onChoosePalette,
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun PaletteSwatches(palette: PhonePalette) {
     val mode = LocalPhoneAppearance.current.mode
     val scheme = LocalContext.current.phoneColorScheme(palette, mode.isDark(isSystemInDarkTheme()))
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(14.dp).background(scheme.primary, CircleShape))
-        Box(Modifier.size(14.dp).background(scheme.secondary, CircleShape))
-        Box(Modifier.size(14.dp).background(scheme.tertiary, CircleShape))
-    }
-}
-
-@Composable
-private fun AppearanceConnectedRow(
-    color: Color,
-    contentColor: Color,
-    first: Boolean = false,
-    last: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = connectedRowShape(first = first, last = last),
-        color = color,
-        contentColor = contentColor,
-        content = content,
-    )
-}
-
-@Composable
-private fun AppearanceActionRow(
-    @StringRes label: Int,
-    summary: String? = null,
-    summaryColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    trailingContent: (@Composable () -> Unit)? = null,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
-            summary?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = summaryColor,
-                )
-            }
-        }
-        trailingContent?.invoke()
-        Icon(
-            painter = painterResource(CommonsR.drawable.ic_chevron_right_vector),
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = LocalContentColor.current.copy(alpha = 0.54f),
-        )
+        Box(Modifier.size(16.dp).background(scheme.primary, CircleShape))
+        Box(Modifier.size(16.dp).background(scheme.secondary, CircleShape))
+        Box(Modifier.size(16.dp).background(scheme.tertiary, CircleShape))
     }
 }
 
@@ -543,13 +446,14 @@ private fun SettingsSectionCard(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                             onClick = spec.onClick,
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 18.dp, vertical = 15.dp),
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 16.dp, vertical = 16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
@@ -559,7 +463,7 @@ private fun SettingsSectionCard(
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     if (!spec.subtitle.isNullOrBlank()) {
-                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text = spec.subtitle,
                                             style = MaterialTheme.typography.bodyMedium,
@@ -568,6 +472,10 @@ private fun SettingsSectionCard(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
+                                }
+                                if (spec.trailingContent != null) {
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    spec.trailingContent.invoke()
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
@@ -583,13 +491,14 @@ private fun SettingsSectionCard(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                             onClick = { spec.onCheckedChange(!spec.checked) },
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -598,7 +507,7 @@ private fun SettingsSectionCard(
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f),
                                 )
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
                                 Switch(
                                     checked = spec.checked,
                                     onCheckedChange = spec.onCheckedChange,

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -162,7 +163,7 @@ fun ExpressiveActionSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = title,
@@ -173,7 +174,7 @@ fun ExpressiveActionSheet(
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
             if (!subtitle.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
@@ -183,7 +184,7 @@ fun ExpressiveActionSheet(
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 actions.forEachIndexed { index, action ->
                     val shape = segmentedItemShape(segmentedPositionFor(index, actions.size))
@@ -210,7 +211,8 @@ fun ExpressiveActionSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -257,7 +259,7 @@ fun GroupedCallsBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = title,
@@ -265,7 +267,7 @@ fun GroupedCallsBottomSheet(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -274,7 +276,7 @@ fun GroupedCallsBottomSheet(
                     val (directionIcon, directionColor, directionLabel) = when (call.type) {
                         Calls.OUTGOING_TYPE -> Triple(
                             Icons.AutoMirrored.Rounded.CallMade,
-                            phoneColors.outgoingCall,
+                            MaterialTheme.colorScheme.onSurfaceVariant,
                             stringResource(R.string.outgoing_call),
                         )
 
@@ -286,7 +288,7 @@ fun GroupedCallsBottomSheet(
 
                         else -> Triple(
                             Icons.AutoMirrored.Rounded.CallReceived,
-                            phoneColors.incomingCall,
+                            MaterialTheme.colorScheme.onSurfaceVariant,
                             stringResource(R.string.incoming_call),
                         )
                     }
@@ -311,7 +313,8 @@ fun GroupedCallsBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -320,7 +323,7 @@ fun GroupedCallsBottomSheet(
                                 tint = directionColor,
                                 modifier = Modifier.size(20.dp),
                             )
-                            Spacer(modifier = Modifier.width(14.dp))
+                            Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = dateTime,
@@ -402,14 +405,14 @@ fun SortingBottomSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.sort_by),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 options.forEachIndexed { index, (flag, label) ->
@@ -427,6 +430,7 @@ fun SortingBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -474,7 +478,7 @@ fun SortingBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -526,14 +530,14 @@ fun FilterSourcesBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.filter),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Column(
                 modifier = Modifier
@@ -565,6 +569,7 @@ fun FilterSourcesBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -580,7 +585,7 @@ fun FilterSourcesBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -625,14 +630,14 @@ fun ManageVisibleTabsBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.manage_shown_tabs),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             val rows = listOf(
                 Triple(stringResource(R.string.contacts_tab), contactsVisible) { v: Boolean -> contactsVisible = v },
@@ -650,6 +655,7 @@ fun ManageVisibleTabsBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -664,7 +670,7 @@ fun ManageVisibleTabsBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -712,14 +718,14 @@ fun RadioSelectionBottomSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 options.forEachIndexed { index, (id, label) ->
                     val selected = id == selectedId
@@ -739,7 +745,8 @@ fun RadioSelectionBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = selected, onClick = null)
@@ -781,14 +788,14 @@ fun AudioRouteBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.choose_audio_route),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             val sortedRoutes = routes.sortedByDescending { it.route }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -817,7 +824,8 @@ fun AudioRouteBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -833,7 +841,7 @@ fun AudioRouteBottomSheet(
                             Text(
                                 text = stringResource(route.stringRes),
                                 style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
                                 ),
                                 color = if (isSelected) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
@@ -878,14 +886,14 @@ fun SelectSimBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.select_sim),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 simAccounts.forEachIndexed { index, sim ->
@@ -901,7 +909,8 @@ fun SelectSimBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -909,7 +918,7 @@ fun SelectSimBottomSheet(
                                 contentDescription = null,
                                 tint = if (sim.color != 0) Color(sim.color) else MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(modifier = Modifier.width(14.dp))
+                            Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "${sim.id} • ${sim.label}",
@@ -926,8 +935,9 @@ fun SelectSimBottomSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable(role = Role.Switch) { rememberSim = !rememberSim }
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -955,7 +965,12 @@ fun ExportFilenameDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = MaterialTheme.shapes.extraLarge,
-        title = { Text(stringResource(R.string.export_call_history)) },
+        title = {
+            Text(
+                text = stringResource(R.string.export_call_history),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
         text = {
             Column {
                 OutlinedTextField(

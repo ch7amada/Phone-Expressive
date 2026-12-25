@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bumptech.glide.Glide
@@ -115,7 +114,6 @@ fun ContactAvatar(
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = fontSize,
                 lineHeight = fontSize * 1.2f,
-                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
         } else {
