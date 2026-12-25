@@ -43,8 +43,6 @@ import org.fossify.phone.helpers.PhoneAppearance
 
 @Immutable
 data class PhoneSemanticColors(
-    val incomingCall: Color,
-    val outgoingCall: Color,
     val missedCall: Color,
     val acceptCallContainer: Color,
     val onAcceptCallContainer: Color,
@@ -55,8 +53,6 @@ data class PhoneSemanticColors(
 )
 
 private val LightPhoneSemanticColors = PhoneSemanticColors(
-    incomingCall = Color(0xFF1565C0),
-    outgoingCall = Color(0xFF1B7A43),
     missedCall = Color(0xFFBA1A1A),
     acceptCallContainer = Color(0xFF1B873F),
     onAcceptCallContainer = Color(0xFFFFFFFF),
@@ -67,8 +63,6 @@ private val LightPhoneSemanticColors = PhoneSemanticColors(
 )
 
 private val DarkPhoneSemanticColors = PhoneSemanticColors(
-    incomingCall = Color(0xFF90CAF9),
-    outgoingCall = Color(0xFF7BD89E),
     missedCall = Color(0xFFFF897D),
     acceptCallContainer = Color(0xFF2EA44F),
     onAcceptCallContainer = Color(0xFF00210A),
