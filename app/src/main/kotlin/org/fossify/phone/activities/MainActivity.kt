@@ -95,6 +95,7 @@ import org.fossify.phone.compose.screens.main.MainScreen
 import org.fossify.phone.compose.screens.main.MainScreenActions
 import org.fossify.phone.compose.screens.main.MainTab
 import org.fossify.phone.compose.screens.main.MainUiState
+import org.fossify.phone.compose.screens.main.removeCalls
 import org.fossify.phone.compose.theme.PhoneExpressiveTheme
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
 import org.fossify.phone.extensions.callContactWithSim
@@ -238,8 +239,10 @@ class MainActivity : SimpleActivity() {
                 val contact = findContactByCall(call)
                 val actions = buildRecentSheetActions(call, contact)
                 ExpressiveActionSheet(
-                    title = contact?.getNameToDisplay() ?: call.name,
-                    subtitle = call.phoneNumber.takeIf { it.isNotBlank() && it != call.name },
+                    title = contact?.getNameToDisplay() ?: call.getDisplayName(),
+                    subtitle = call.phoneNumber
+                        .takeIf { !call.isUnknownNumber && it != call.name }
+                        ?.let(::formatNumberForDisplay),
                     actions = actions,
                     onDismiss = { activeModal = null },
                 )
@@ -682,7 +685,7 @@ class MainActivity : SimpleActivity() {
                         onClick = {
                             val grouped = call.groupedCalls ?: listOf(call)
                             activeModal = MainModal.GroupedCalls(
-                                title = contact?.getNameToDisplay() ?: call.name,
+                                title = contact?.getNameToDisplay() ?: call.getDisplayName(),
                                 calls = grouped,
                             )
                         },
@@ -1033,18 +1036,22 @@ class MainActivity : SimpleActivity() {
         }
         recentsHelper.removeRecentCalls(idsToRemove) {
             runOnUiThread {
-                val remaining = uiState.recentCalls.filterNot { it in calls }
-                uiState = uiState.copy(recentCalls = remaining)
+                uiState = uiState.copy(recentCalls = removeCalls(uiState.recentCalls, idsToRemove.toSet()))
                 refreshRecents(loadAll = true, invalidate = false)
             }
         }
     }
 
     private fun blockCallNumbers(calls: List<RecentCall>) {
+        // The Missed filter passes rows that hold only part of a group, so match by number, not by row.
+        val numbers = calls.filterNot { it.isUnknownNumber }.map { it.phoneNumber }.toSet()
         ensureBackgroundThread {
-            calls.map { it.phoneNumber }.distinct().forEach { addBlockedNumber(it) }
+            numbers.forEach { addBlockedNumber(it) }
             runOnUiThread {
-                val remaining = uiState.recentCalls.filterNot { it in calls }
+                val remaining = uiState.recentCalls.filterNot { row ->
+                    val members = row.groupedCalls ?: listOf(row)
+                    !row.isUnknownNumber && members.any { it.phoneNumber in numbers }
+                }
                 uiState = uiState.copy(recentCalls = remaining)
             }
         }

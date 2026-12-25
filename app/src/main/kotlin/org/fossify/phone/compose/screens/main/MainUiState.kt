@@ -1,6 +1,7 @@
 package org.fossify.phone.compose.screens.main
 
 import android.content.Context
+import android.provider.CallLog.Calls
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.google.i18n.phonenumbers.Phonenumber
@@ -54,6 +55,30 @@ data class MainUiState(
     val sourcesFiltered: Boolean = false,
     val searchQuery: String = "",
 )
+
+/**
+ * Keeps only missed calls. A row can stand for several calls of mixed types, so this looks inside each group:
+ * the row becomes its missed calls, with the newest one in front, and its count and actions cover only those.
+ */
+fun filterMissedCalls(calls: List<RecentCall>): List<RecentCall> {
+    return calls.mapNotNull { row -> row.retainCalls { it.type == Calls.MISSED_TYPE } }
+}
+
+/** Removes single calls, also from inside grouped rows. */
+fun removeCalls(calls: List<RecentCall>, ids: Set<Int>): List<RecentCall> {
+    return calls.mapNotNull { row -> row.retainCalls { it.id !in ids } }
+}
+
+private fun RecentCall.retainCalls(predicate: (RecentCall) -> Boolean): RecentCall? {
+    val members = groupedCalls ?: return takeIf(predicate)
+    val retained = members.filter(predicate)
+    return when (retained.size) {
+        members.size -> this
+        0 -> null
+        1 -> retained.first()
+        else -> retained.first().copy(groupedCalls = retained.toMutableList())
+    }
+}
 
 fun buildRecentsDayGroups(
     context: Context,

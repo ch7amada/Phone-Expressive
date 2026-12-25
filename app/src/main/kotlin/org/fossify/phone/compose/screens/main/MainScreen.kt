@@ -81,6 +81,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -155,6 +156,10 @@ fun MainScreen(
 
     var selectedCallIds by remember { mutableStateOf(emptySet<Int>()) }
     var selectedContactIds by remember { mutableStateOf(emptySet<Int>()) }
+    var missedOnly by rememberSaveable { mutableStateOf(false) }
+    val visibleCalls = remember(state.recentCalls, missedOnly) {
+        if (missedOnly) filterMissedCalls(state.recentCalls) else state.recentCalls
+    }
 
     val currentTab = tabs.getOrElse(pagerState.currentPage) { tabs.first() }
     val hasSelection = selectedCallIds.isNotEmpty() || selectedContactIds.isNotEmpty()
@@ -240,19 +245,25 @@ fun MainScreen(
 
                         MainTab.RECENTS -> RecentsTabContent(
                             state = state,
+                            calls = visibleCalls,
+                            missedOnly = missedOnly,
                             selectedCallIds = selectedCallIds,
-                            onCallClick = { call ->
+                            onMissedOnlyChange = {
+                                missedOnly = it
+                                selectedCallIds = emptySet()
+                            },
+                            onRowClick = { call ->
                                 if (selectedCallIds.isNotEmpty()) {
                                     selectedCallIds = toggleSelection(selectedCallIds, call.id)
                                 } else {
-                                    actions.onRecentCallClick(call)
+                                    actions.onRecentMoreClick(call)
                                 }
                             },
-                            onCallLongClick = { call ->
+                            onRowLongClick = { call ->
                                 selectedCallIds = toggleSelection(selectedCallIds, call.id)
                             },
                             onAvatarClick = actions::onRecentAvatarClick,
-                            onMoreClick = actions::onRecentMoreClick,
+                            onCallClick = actions::onRecentCallClick,
                             onRequestPermission = actions::onRequestCallLogPermission,
                             bottomContentPadding = bottomContentPadding,
                             modifier = constrainedModifier,
@@ -297,7 +308,7 @@ fun MainScreen(
                             when (currentTab) {
                                 MainTab.RECENTS -> {
                                     selectedCallIds = buildRecentsDayGroups(
-                                        context, state.recentCalls, state.searchQuery,
+                                        context, visibleCalls, state.searchQuery,
                                     )
                                         .flatMap { it.calls }
                                         .filterNot { it.isUnknownNumber }
@@ -362,7 +373,7 @@ fun MainScreen(
                 SelectionToolbar(
                     onSendSms = {
                         if (currentTab == MainTab.RECENTS) {
-                            val selected = state.recentCalls.filter { it.id in selectedCallIds }
+                            val selected = visibleCalls.filter { it.id in selectedCallIds }
                             selectedCallIds = emptySet()
                             actions.onMultiSendSmsCalls(selected)
                         } else {
@@ -374,7 +385,7 @@ fun MainScreen(
                     },
                     onBlock = if (currentTab == MainTab.RECENTS) {
                         {
-                            val selected = state.recentCalls.filter { it.id in selectedCallIds }
+                            val selected = visibleCalls.filter { it.id in selectedCallIds }
                             selectedCallIds = emptySet()
                             actions.onMultiBlockCalls(selected)
                         }
@@ -384,7 +395,7 @@ fun MainScreen(
                     onDelete = if (currentTab != MainTab.FAVORITES) {
                         {
                             if (currentTab == MainTab.RECENTS) {
-                                val selected = state.recentCalls.filter { it.id in selectedCallIds }
+                                val selected = visibleCalls.filter { it.id in selectedCallIds }
                                 selectedCallIds = emptySet()
                                 actions.onMultiDeleteCalls(selected)
                             } else {
