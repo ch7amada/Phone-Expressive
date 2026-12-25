@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -156,7 +155,7 @@ private val PhoneExpressiveTypography = Typography(
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 20.sp,
         lineHeight = 26.sp,
     ),
@@ -169,7 +168,7 @@ private val PhoneExpressiveTypography = Typography(
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
@@ -194,7 +193,7 @@ private val PhoneExpressiveTypography = Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
@@ -244,8 +243,7 @@ fun PhoneExpressiveTheme(
 
     val effectiveDark = forceDarkSurface || appearance.mode.isDark(systemDark)
     val colorScheme = remember(context, configuration, effectiveDark, appearance.palette, resumeCount) {
-        val base = context.phoneColorScheme(appearance.palette, effectiveDark)
-        base.copy(surface = lerp(base.surface, base.primary, 0.04f))
+        context.phoneColorScheme(appearance.palette, effectiveDark)
     }
 
     val reducedMotion = !context.areSystemAnimationsEnabled
@@ -277,20 +275,6 @@ fun PhoneExpressiveTheme(
             content = content,
         )
     }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun expressiveAvatarShape(seed: Int): Shape {
-    val polygons = listOf(
-        MaterialShapes.Cookie9Sided,
-        MaterialShapes.Clover4Leaf,
-        MaterialShapes.Sunny,
-        MaterialShapes.SoftBurst,
-        MaterialShapes.Cookie7Sided,
-        MaterialShapes.Puffy,
-    )
-    return polygons[Math.floorMod(seed, polygons.size)].toShape()
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -6,6 +6,9 @@
 
     <!-- Contacts -->
     <string name="could_not_access_contacts">Could not access your contacts</string>
+    <string name="alphabet_index">Alphabet index</string>
+    <string name="move_earlier">Move earlier</string>
+    <string name="move_later">Move later</string>
 
     <!-- Recents -->
     <string name="no_previous_calls">No previous calls have been found</string>
@@ -19,6 +22,9 @@
     <string name="outgoing_call">Outgoing call</string>
     <string name="incoming_call">Incoming call</string>
     <string name="missed_call">Missed call</string>
+    <string name="recents_filter_all">All</string>
+    <string name="recents_filter_missed">Missed</string>
+    <string name="no_missed_calls">No missed calls</string>
     <string name="clear_input">Clear</string>
     <string name="swipe_to_answer_or_decline">Swipe right to accept, swipe left to decline</string>
     <string name="unassigned">Tap to assign</string>
