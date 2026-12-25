@@ -114,7 +114,7 @@ fun RecentsTabContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = 4.dp,
-                    bottom = bottomContentPadding + 104.dp,
+                    bottom = bottomContentPadding,
                 ),
             ) {
                 dayGroups.forEach { group ->

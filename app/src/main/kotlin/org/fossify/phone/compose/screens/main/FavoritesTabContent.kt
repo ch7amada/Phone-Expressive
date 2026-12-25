@@ -112,7 +112,7 @@ fun FavoritesTabContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = 12.dp,
-                    bottom = bottomContentPadding + 104.dp,
+                    bottom = bottomContentPadding,
                 ),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -142,7 +142,7 @@ fun FavoritesTabContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = 12.dp,
-                    bottom = bottomContentPadding + 104.dp,
+                    bottom = bottomContentPadding,
                 ),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {

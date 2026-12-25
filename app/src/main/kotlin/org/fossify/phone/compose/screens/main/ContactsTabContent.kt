@@ -137,7 +137,7 @@ fun ContactsTabContent(
                         start = 16.dp,
                         end = if (letters.size > 4) 36.dp else 16.dp,
                         top = 4.dp,
-                        bottom = bottomContentPadding + 104.dp,
+                        bottom = bottomContentPadding,
                     ),
                 ) {
                     groups.forEach { group ->
@@ -180,7 +180,7 @@ fun ContactsTabContent(
                         onRelease = { activeLetter = null },
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
-                            .padding(end = 4.dp, top = 16.dp, bottom = bottomContentPadding + 96.dp),
+                            .padding(end = 4.dp, top = 16.dp, bottom = bottomContentPadding),
                     )
                 }
 
