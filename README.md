@@ -13,14 +13,14 @@ Download the `.apk` from the release assets and open it on your device. You can 
 ## Features
 
 - **Contacts** displays your address book with alphabetical indexing, search, sorting, and source filtering.
-- **Favorites** provides quick access to starred contacts in list or grid view with custom ordering.
-- **Call History** groups incoming, outgoing, and missed calls by day with call details, SIM badges, number blocking, and backup export/import.
+- **Favorites** provides quick access to starred contacts in grid or list view with custom ordering.
+- **Call History** groups incoming, outgoing, and missed calls by day with a missed call filter, call details, SIM badges, number blocking, and backup export/import.
 - **Dialpad & Calls** support T9 contact matching, speed dial, dual-SIM selection, in-call controls, and conference call management.
 - **Appearance** includes light and dark modes, system colors, and curated palettes.
 
 ## Screenshots
 
-Captured on the Android emulator from the debug APK.
+Captured on the Android emulator from the release APK.
 
 | Contacts | Favorites | Call History | Dialpad |
 | --- | --- | --- | --- |
