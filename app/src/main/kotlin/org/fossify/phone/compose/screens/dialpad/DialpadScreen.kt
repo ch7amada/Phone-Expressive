@@ -91,6 +91,7 @@ import org.fossify.phone.compose.components.segmentedItemShape
 import org.fossify.phone.compose.components.segmentedPositionFor
 import org.fossify.phone.compose.theme.LocalPhoneColors
 import org.fossify.phone.compose.theme.LocalReducedMotion
+import org.fossify.phone.extensions.toDisplayPhoneNumber
 
 data class DialpadKeySpec(
     val digit: Char,
@@ -385,7 +386,7 @@ private fun T9MatchesList(
                                 )
                                 if (primaryNumber.isNotBlank()) {
                                     HighlightedText(
-                                        text = primaryNumber,
+                                        text = primaryNumber.toDisplayPhoneNumber(format = false),
                                         query = input,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,

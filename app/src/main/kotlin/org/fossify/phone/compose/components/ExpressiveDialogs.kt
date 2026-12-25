@@ -63,7 +63,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.fossify.commons.extensions.formatDateOrTime
-import org.fossify.commons.extensions.formatPhoneNumber
 import org.fossify.commons.extensions.formatSecondsToShortTimeString
 import org.fossify.commons.extensions.isAValidFilename
 import org.fossify.commons.helpers.SORT_BY_CUSTOM
@@ -79,6 +78,7 @@ import org.fossify.commons.helpers.TAB_FAVORITES
 import org.fossify.commons.models.contacts.ContactSource
 import org.fossify.phone.R
 import org.fossify.phone.compose.theme.LocalPhoneColors
+import org.fossify.phone.extensions.toDisplayPhoneNumber
 import org.fossify.phone.models.AudioRoute
 import org.fossify.phone.models.RecentCall
 import org.fossify.phone.models.SIMAccount
@@ -296,9 +296,8 @@ fun GroupedCallsBottomSheet(
                     )
                     val shouldShowDuration =
                         call.type != Calls.MISSED_TYPE && call.type != Calls.REJECTED_TYPE && call.duration > 0
-                    val numberDisplay = call.specificNumber.ifBlank { call.phoneNumber }.let { num ->
-                        if (formatPhoneNumbers) num.formatPhoneNumber() else num
-                    }
+                    val numberDisplay = call.specificNumber.ifBlank { call.phoneNumber }
+                        .toDisplayPhoneNumber(formatPhoneNumbers)
 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),

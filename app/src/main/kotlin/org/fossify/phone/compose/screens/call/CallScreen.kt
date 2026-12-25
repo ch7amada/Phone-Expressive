@@ -87,6 +87,7 @@ import org.fossify.phone.compose.screens.dialpad.ExpressiveDialKey
 import org.fossify.phone.compose.theme.LocalPhoneColors
 import org.fossify.phone.compose.theme.LocalReducedMotion
 import org.fossify.phone.compose.theme.expressiveCallBackdropShape
+import org.fossify.phone.extensions.toDisplayPhoneNumber
 import org.fossify.phone.models.AudioRoute
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -321,7 +322,7 @@ private fun CallerIdentityHero(
         Spacer(modifier = Modifier.height(if (compact) 4.dp else 12.dp))
 
         Text(
-            text = state.callerName.ifBlank { stringResource(R.string.unknown_caller) },
+            text = state.callerName.isolateIfPhoneNumber().ifBlank { stringResource(R.string.unknown_caller) },
             style = when {
                 compact -> MaterialTheme.typography.titleLarge
                 showAvatar -> MaterialTheme.typography.displaySmall
@@ -334,9 +335,12 @@ private fun CallerIdentityHero(
         )
 
         if (state.callerNumber.isNotBlank()) {
+            // The number may be followed by a translated label, which has to stay outside the isolate.
+            val number = state.callerNumber.substringBefore(" • ")
+            val label = state.callerNumber.removePrefix(number)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = state.callerNumber,
+                text = number.toDisplayPhoneNumber(format = false) + label,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -394,6 +398,12 @@ private fun RingingCallerAvatar(
     }
 }
 
+/** Callers without a contact use their number as the name. Names containing any letter are left alone. */
+private fun String.isolateIfPhoneNumber(): String {
+    val isPhoneNumber = any { it.isDigit() } && all { it.isDigit() || it.isWhitespace() || it in "+*#()-./,;" }
+    return if (isPhoneNumber) toDisplayPhoneNumber(format = false) else this
+}
+
 @Composable
 private fun OnHoldBanner(
     callerName: String,
@@ -426,7 +436,7 @@ private fun OnHoldBanner(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = callerName.ifBlank { stringResource(R.string.unknown_caller) },
+                    text = callerName.isolateIfPhoneNumber().ifBlank { stringResource(R.string.unknown_caller) },
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
