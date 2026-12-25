@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.fossify.commons.extensions.formatPhoneNumber
 import org.fossify.commons.extensions.formatSecondsToShortTimeString
 import org.fossify.commons.extensions.formatTime
 import org.fossify.commons.models.contacts.Contact
@@ -59,6 +58,7 @@ import org.fossify.phone.compose.components.SimPillBadge
 import org.fossify.phone.compose.components.segmentedItemShape
 import org.fossify.phone.compose.components.segmentedPositionFor
 import org.fossify.phone.compose.theme.LocalPhoneColors
+import org.fossify.phone.extensions.toDisplayPhoneNumber
 import org.fossify.phone.models.RecentCall
 
 @Composable
@@ -186,8 +186,8 @@ private fun RecentCallRow(
     val phoneColors = LocalPhoneColors.current
 
     val rawName = matchingContact?.getNameToDisplay() ?: call.name
-    val formattedName = if (rawName == call.phoneNumber && formatPhoneNumbers) {
-        rawName.formatPhoneNumber()
+    val formattedName = if (rawName == call.phoneNumber) {
+        rawName.toDisplayPhoneNumber(formatPhoneNumbers)
     } else {
         rawName
     }
