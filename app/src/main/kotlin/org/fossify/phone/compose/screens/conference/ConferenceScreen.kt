@@ -109,20 +109,20 @@ fun ConferenceScreen(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 ContactAvatar(
                                     name = participant.name,
                                     photoUri = participant.photoUri,
-                                    size = 46.dp,
+                                    size = 48.dp,
                                 )
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Text(
                                     text = participant.name.ifBlank { stringResource(R.string.unknown_caller) },
                                     style = MaterialTheme.typography.titleMedium,
@@ -135,7 +135,7 @@ fun ConferenceScreen(
                                 FilledTonalIconButton(
                                     onClick = { onSplitParticipant(participant) },
                                     enabled = participant.canSeparate,
-                                    modifier = Modifier.size(44.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Rounded.CallSplit,
@@ -150,7 +150,7 @@ fun ConferenceScreen(
                                         containerColor = MaterialTheme.colorScheme.errorContainer,
                                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                                     ),
-                                    modifier = Modifier.size(44.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.CallEnd,

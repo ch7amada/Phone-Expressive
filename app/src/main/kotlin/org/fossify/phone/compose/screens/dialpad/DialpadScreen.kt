@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +32,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -142,7 +142,7 @@ fun DialpadScreen(
     onContactAvatarClick: (Contact) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val largeText = LocalDensity.current.fontScale >= 1.3f
     val compactTopBar = LocalWindowInfo.current.containerDpSize.width < 360.dp || largeText
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -160,14 +160,7 @@ fun DialpadScreen(
                         )
                     }
                 },
-                title = {
-                    Text(
-                        text = stringResource(R.string.dialpad),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+                title = {},
                 actions = {
                     AnimatedVisibility(
                         visible = input.isNotBlank(),
@@ -182,7 +175,7 @@ fun DialpadScreen(
                         } else {
                             FilledTonalButton(
                                 onClick = onAddContactClick,
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                                 modifier = Modifier.padding(end = 12.dp),
                             ) {
                                 Icon(
@@ -190,7 +183,7 @@ fun DialpadScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = addContactLabel,
                                     style = MaterialTheme.typography.labelLarge,
@@ -289,63 +282,72 @@ private fun T9MatchesList(
     onAvatarClick: (Contact) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (contacts.isEmpty()) {
-        Box(
-            modifier = modifier.padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.no_contacts_found),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+    when {
+        input.isBlank() -> {
+            Box(modifier = modifier)
         }
-    } else {
-        LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            itemsIndexed(contacts, key = { _, contact -> "t9_${contact.rawId}" }) { index, contact ->
-                val shape = segmentedItemShape(segmentedPositionFor(index, contacts.size))
-                val primaryNumber = contact.getPrimaryNumber().orEmpty()
 
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = shape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    onClick = { onContactClick(contact) },
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+        contacts.isEmpty() -> {
+            Box(
+                modifier = modifier.padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.no_contacts_found),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        else -> {
+            LazyColumn(
+                modifier = modifier,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                itemsIndexed(contacts, key = { _, contact -> "t9_${contact.rawId}" }) { index, contact ->
+                    val shape = segmentedItemShape(segmentedPositionFor(index, contacts.size))
+                    val primaryNumber = contact.getPrimaryNumber().orEmpty()
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = shape,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        onClick = { onContactClick(contact) },
                     ) {
-                        ContactAvatar(
-                            name = contact.getNameToDisplay(),
-                            photoUri = contact.photoUri,
-                            size = 42.dp,
-                            contentDescriptionText = stringResource(R.string.view_contact_details),
-                            onClick = { onAvatarClick(contact) },
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            HighlightedText(
-                                text = contact.getNameToDisplay(),
-                                query = input,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                t9Match = true,
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ContactAvatar(
+                                name = contact.getNameToDisplay(),
+                                photoUri = contact.photoUri,
+                                size = 48.dp,
+                                contentDescriptionText = stringResource(R.string.view_contact_details),
+                                onClick = { onAvatarClick(contact) },
                             )
-                            if (primaryNumber.isNotBlank()) {
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
                                 HighlightedText(
-                                    text = primaryNumber,
+                                    text = contact.getNameToDisplay(),
                                     query = input,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    t9Match = true,
                                 )
+                                if (primaryNumber.isNotBlank()) {
+                                    HighlightedText(
+                                        text = primaryNumber,
+                                        query = input,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
@@ -379,13 +381,12 @@ private fun DialpadSheet(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 2.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = if (compact) 8.dp else 14.dp),
+                .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             DialpadNumber(
@@ -396,7 +397,7 @@ private fun DialpadSheet(
                 onClearAll = onClearAll,
             )
 
-            Spacer(modifier = Modifier.height(if (compact) 4.dp else 10.dp))
+            Spacer(modifier = Modifier.height(if (compact) 4.dp else 12.dp))
 
             Column(
                 modifier = Modifier
@@ -407,8 +408,10 @@ private fun DialpadSheet(
             ) {
                 keys.forEach { row ->
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
                     ) {
                         row.forEach { keySpec ->
                             ExpressiveDialKey(
@@ -418,7 +421,9 @@ private fun DialpadSheet(
                                 onPressDown = { onKeyPressDown(keySpec.digit) },
                                 onRelease = { onKeyRelease(keySpec.digit) },
                                 onLongPress = { onKeyLongPress(keySpec.digit) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                                 compact = compact,
                             )
                         }
@@ -426,13 +431,13 @@ private fun DialpadSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(if (compact) 8.dp else 14.dp))
+            Spacer(modifier = Modifier.height(if (compact) 8.dp else 16.dp))
 
             val callDescription = stringResource(R.string.call_number)
             Surface(
                 modifier = Modifier
-                    .width(124.dp)
-                    .height(if (compact) 52.dp else 64.dp)
+                    .width(128.dp)
+                    .height(if (compact) 48.dp else 64.dp)
                     .clip(CircleShape)
                     .combinedClickable(
                         onClick = onCallClick,
@@ -483,8 +488,8 @@ private fun DialpadNumber(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (compact) 48.dp else 58.dp)
-            .padding(horizontal = 6.dp),
+            .heightIn(min = if (compact) 48.dp else 56.dp)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -566,7 +571,7 @@ fun ExpressiveDialKey(
     val longPress = onLongPress?.takeIf { spec.longPressCapable }
 
     val cornerRadius by animateDpAsState(
-        targetValue = if (isPressed) 14.dp else 28.dp,
+        targetValue = if (isPressed) 16.dp else 28.dp,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "DialKeyShape",
     )
@@ -601,7 +606,7 @@ fun ExpressiveDialKey(
 
     Surface(
         modifier = modifier
-            .height(if (compact) 48.dp else 64.dp)
+            .heightIn(min = if (compact) 48.dp else 64.dp)
             .clip(shape)
             .combinedClickable(
                 role = Role.Button,
@@ -642,9 +647,9 @@ private fun DialKeyLabels(
         Text(
             text = spec.digit.toString(),
             style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Medium,
-                fontSize = if (compact) 24.sp else 27.sp,
-                lineHeight = if (compact) 24.sp else 28.sp,
+                fontWeight = FontWeight.Normal,
+                fontSize = if (compact) 24.sp else 34.sp,
+                lineHeight = if (compact) 28.sp else 36.sp,
             ),
             color = contentColor,
             maxLines = 1,
@@ -667,16 +672,16 @@ private fun DialKeyLabels(
                 color = contentColor.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = if (compact) TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = letterSize) else null,
             )
         }
     }
     val labelModifier = Modifier
-        .fillMaxSize()
+        .fillMaxWidth()
+        .padding(horizontal = 4.dp, vertical = 4.dp)
         .clearAndSetSemantics {}
     if (compact) {
         Row(
-            modifier = labelModifier.padding(horizontal = 2.dp),
+            modifier = labelModifier,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
             content = { labels() },

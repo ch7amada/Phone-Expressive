@@ -189,6 +189,11 @@ class DialpadActivity : SimpleActivity() {
     }
 
     private fun handleInputChanged(text: String) {
+        if (text.isBlank()) {
+            matchedContacts = emptyList()
+            return
+        }
+
         val len = text.length
         if (len > 8 && text.startsWith("*#*#") && text.endsWith("#*#*")) {
             val secretCode = text.substring(4, text.length - 4)

@@ -79,6 +79,9 @@
     <string name="call_is_being_connected">Your call is being connected…</string>
     <string name="call_notification_channel">Call status</string>
     <string name="call_notification_channel_high_priority">Call status (high priority)</string>
+    <string name="mute">Mute</string>
+    <string name="muted">Muted</string>
+    <string name="sim_label">SIM %1$d</string>
 
     <!-- Speed dial -->
     <string name="speed_dial">Speed dial</string>

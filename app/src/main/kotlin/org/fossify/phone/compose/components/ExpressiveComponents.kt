@@ -26,6 +26,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -36,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.helpers.KeypadHelper
+import org.fossify.phone.R
 import org.fossify.phone.compose.theme.expressiveEmptyBadgeShape
 
 enum class SegmentedPosition {
@@ -55,8 +59,8 @@ fun segmentedPositionFor(index: Int, count: Int): SegmentedPosition {
 }
 
 fun segmentedItemShape(position: SegmentedPosition): Shape {
-    val outer = 22.dp
-    val inner = 6.dp
+    val outer = 24.dp
+    val inner = 4.dp
     return when (position) {
         SegmentedPosition.Single -> RoundedCornerShape(outer)
         SegmentedPosition.Top -> RoundedCornerShape(
@@ -88,7 +92,8 @@ fun ExpressiveSectionHeader(
         color = color,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+            .semantics { heading() },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -153,7 +158,7 @@ fun ExpressiveEmptyState(
                     modifier = Modifier.size(38.dp),
                 )
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
@@ -170,7 +175,7 @@ fun ExpressiveEmptyState(
                 )
             }
             if (!actionLabel.isNullOrBlank() && onAction != null) {
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 Button(
                     onClick = onAction,
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
@@ -197,14 +202,14 @@ fun SimPillBadge(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(6.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = containerColor,
     ) {
         Text(
-            text = "SIM $simId",
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            text = stringResource(R.string.sim_label, simId),
+            style = MaterialTheme.typography.labelSmall,
             color = contentColor,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             maxLines = 1,
         )
     }

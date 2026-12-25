@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -46,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,8 +66,9 @@ import org.fossify.commons.helpers.LICENSE_GLIDE
 import org.fossify.commons.models.FAQItem
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.R
+import org.fossify.phone.compose.components.segmentedItemShape
+import org.fossify.phone.compose.components.segmentedPositionFor
 import org.fossify.phone.compose.theme.PhoneExpressiveTheme
-import org.fossify.phone.compose.theme.connectedRowShape
 import org.fossify.commons.R as CommonsR
 
 class AboutActivity : SimpleActivity() {
@@ -119,20 +120,19 @@ class AboutActivity : SimpleActivity() {
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 24.dp, vertical = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         AboutHeroCard(packageName = packageName)
                         Column(
                             modifier = Modifier
                                 .widthIn(max = 680.dp)
                                 .fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             links.forEachIndexed { index, link ->
                                 AboutLinkRow(
                                     link = link,
-                                    first = index == 0,
-                                    last = index == links.lastIndex,
+                                    shape = segmentedItemShape(segmentedPositionFor(index, links.size)),
                                 )
                             }
                         }
@@ -209,19 +209,14 @@ private fun AboutHeroCard(packageName: String) {
         modifier = Modifier
             .widthIn(max = 680.dp)
             .fillMaxWidth(),
-        shape = RoundedCornerShape(
-            topStart = 44.dp,
-            topEnd = 20.dp,
-            bottomEnd = 44.dp,
-            bottomStart = 20.dp,
-        ),
+        shape = MaterialTheme.shapes.extraLarge,
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
                 shape = MaterialShapes.Cookie9Sided.toShape(),
@@ -310,12 +305,12 @@ private data class AboutLink(
 )
 
 @Composable
-private fun AboutLinkRow(link: AboutLink, first: Boolean, last: Boolean) {
+private fun AboutLinkRow(link: AboutLink, shape: Shape) {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = connectedRowShape(first = first, last = last),
-        color = colors.surfaceContainerLow,
+        shape = shape,
+        color = colors.surfaceContainer,
         contentColor = colors.onSurface,
     ) {
         Row(
@@ -323,8 +318,8 @@ private fun AboutLinkRow(link: AboutLink, first: Boolean, last: Boolean) {
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .clickable(role = Role.Button, onClick = link.onClick)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(

@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -86,17 +85,6 @@ internal fun phoneSemanticColors(darkTheme: Boolean): PhoneSemanticColors {
 val LocalPhoneColors = staticCompositionLocalOf { LightPhoneSemanticColors }
 val LocalReducedMotion = staticCompositionLocalOf { false }
 internal val LocalPhoneAppearance = compositionLocalOf { PhoneAppearance() }
-
-internal fun connectedRowShape(
-    first: Boolean,
-    last: Boolean,
-    outerCorner: Dp = 24.dp,
-    innerCorner: Dp = 6.dp,
-): RoundedCornerShape {
-    val top = if (first) outerCorner else innerCorner
-    val bottom = if (last) outerCorner else innerCorner
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
-}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val PhoneExpressiveShapes = Shapes(
