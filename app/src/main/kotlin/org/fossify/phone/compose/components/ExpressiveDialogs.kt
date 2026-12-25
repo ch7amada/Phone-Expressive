@@ -188,11 +188,6 @@ fun ExpressiveActionSheet(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 actions.forEachIndexed { index, action ->
                     val shape = segmentedItemShape(segmentedPositionFor(index, actions.size))
-                    val containerColor = if (action.isDestructive) {
-                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    }
                     val contentColor = if (action.isDestructive) {
                         MaterialTheme.colorScheme.error
                     } else {
@@ -202,7 +197,7 @@ fun ExpressiveActionSheet(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = shape,
-                        color = containerColor,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         onClick = {
                             onDismiss()
                             action.onClick()

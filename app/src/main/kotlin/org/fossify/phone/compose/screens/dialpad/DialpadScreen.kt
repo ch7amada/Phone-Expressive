@@ -18,14 +18,23 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -60,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,6 +80,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.fossify.commons.models.contacts.Contact
@@ -147,8 +158,12 @@ fun DialpadScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets.statusBars
+                    .union(WindowInsets.displayCutout)
+                    .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ),
@@ -197,20 +212,26 @@ fun DialpadScreen(
             )
         },
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
+        val topPadding = innerPadding.calculateTopPadding()
+        val bottomInset = innerPadding.calculateBottomPadding()
+        val startInset = innerPadding.calculateStartPadding(layoutDirection)
+        val endInset = innerPadding.calculateEndPadding(layoutDirection)
+
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(top = topPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
             val isWide = maxWidth >= 680.dp
-            val compact = maxHeight < 520.dp || largeText
+            val compact = (maxHeight - bottomInset) < 520.dp || largeText
 
             if (isWide) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                        .padding(start = 16.dp + startInset, end = 16.dp + endInset),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     T9MatchesList(
@@ -221,6 +242,7 @@ fun DialpadScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
+                        bottomContentPadding = bottomInset,
                     )
                     DialpadSheet(
                         input = input,
@@ -239,6 +261,7 @@ fun DialpadScreen(
                         modifier = Modifier
                             .width(380.dp)
                             .fillMaxHeight(),
+                        contentInsets = PaddingValues(bottom = bottomInset),
                     )
                 }
             } else {
@@ -251,6 +274,8 @@ fun DialpadScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth(),
+                        startInset = startInset,
+                        endInset = endInset,
                     )
                     DialpadSheet(
                         input = input,
@@ -267,6 +292,11 @@ fun DialpadScreen(
                         onCallClick = onCallClick,
                         onCallLongClick = onCallLongClick,
                         modifier = Modifier.fillMaxWidth(),
+                        contentInsets = PaddingValues(
+                            start = startInset,
+                            end = endInset,
+                            bottom = bottomInset,
+                        ),
                     )
                 }
             }
@@ -281,6 +311,9 @@ private fun T9MatchesList(
     onContactClick: (Contact) -> Unit,
     onAvatarClick: (Contact) -> Unit,
     modifier: Modifier = Modifier,
+    startInset: Dp = 0.dp,
+    endInset: Dp = 0.dp,
+    bottomContentPadding: Dp = 0.dp,
 ) {
     when {
         input.isBlank() -> {
@@ -289,7 +322,12 @@ private fun T9MatchesList(
 
         contacts.isEmpty() -> {
             Box(
-                modifier = modifier.padding(24.dp),
+                modifier = modifier.padding(
+                    start = 24.dp + startInset,
+                    top = 24.dp,
+                    end = 24.dp + endInset,
+                    bottom = 24.dp + bottomContentPadding,
+                ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -304,7 +342,12 @@ private fun T9MatchesList(
         else -> {
             LazyColumn(
                 modifier = modifier,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp + startInset,
+                    top = 8.dp,
+                    end = 16.dp + endInset,
+                    bottom = 8.dp + bottomContentPadding,
+                ),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 itemsIndexed(contacts, key = { _, contact -> "t9_${contact.rawId}" }) { index, contact ->
@@ -374,9 +417,15 @@ private fun DialpadSheet(
     onCallClick: () -> Unit,
     onCallLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentInsets: PaddingValues = PaddingValues(0.dp),
 ) {
     val phoneColors = LocalPhoneColors.current
     val keys = if (hideDialpadNumbers) SymbolRows else DialpadRows
+    val layoutDirection = LocalLayoutDirection.current
+    val verticalPad = if (compact) 8.dp else 16.dp
+    val startPad = 16.dp + contentInsets.calculateStartPadding(layoutDirection)
+    val endPad = 16.dp + contentInsets.calculateEndPadding(layoutDirection)
+    val bottomPad = verticalPad + contentInsets.calculateBottomPadding()
 
     Surface(
         modifier = modifier,
@@ -386,7 +435,7 @@ private fun DialpadSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 16.dp),
+                .padding(start = startPad, top = verticalPad, end = endPad, bottom = bottomPad),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             DialpadNumber(
