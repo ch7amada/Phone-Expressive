@@ -44,7 +44,6 @@ import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.blockContact
 import org.fossify.commons.extensions.convertToBitmap
 import org.fossify.commons.extensions.copyToClipboard
-import org.fossify.commons.extensions.formatPhoneNumber
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getVisibleContactSources
 import org.fossify.commons.extensions.hasPermission
@@ -108,6 +107,7 @@ import org.fossify.phone.extensions.launchCreateNewContactIntent
 import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
 import org.fossify.phone.extensions.startContactDetailsIntent
+import org.fossify.phone.extensions.toDisplayPhoneNumber
 import org.fossify.phone.helpers.OPEN_DIAL_PAD_AT_LAUNCH
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.Events
@@ -378,7 +378,8 @@ class MainActivity : SimpleActivity() {
             }
 
             is MainModal.ConfirmBlockCalls -> {
-                val numbers = TextUtils.join(", ", modal.calls.distinctBy { it.phoneNumber }.map { it.phoneNumber })
+                val numbers = modal.calls.map { it.phoneNumber }.distinct()
+                    .joinToString(transform = ::formatNumberForDisplay)
                 val message = String.format(getString(R.string.block_confirmation), numbers)
                 ExpressiveConfirmDialog(
                     title = stringResource(R.string.block_number),
@@ -1098,7 +1099,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun formatNumberForDisplay(number: String): String {
-        return if (uiState.formatPhoneNumbers) number.formatPhoneNumber() else number
+        return number.toDisplayPhoneNumber(uiState.formatPhoneNumbers)
     }
 
     private fun RecentCall.getDisplayName(): String {

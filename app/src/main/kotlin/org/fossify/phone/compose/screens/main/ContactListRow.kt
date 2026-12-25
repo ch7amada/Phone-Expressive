@@ -36,11 +36,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.fossify.commons.extensions.formatPhoneNumber
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.R
 import org.fossify.phone.compose.components.ContactAvatar
 import org.fossify.phone.compose.components.HighlightedText
+import org.fossify.phone.extensions.toDisplayPhoneNumber
 
 private val AvatarSize = 44.dp
 private val AvatarTouchSize = 48.dp
@@ -104,8 +104,7 @@ internal fun ContactListRow(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 val number = remember(contact, formatPhoneNumbers) {
-                    val primaryNumber = contact.getPrimaryNumber()
-                    if (formatPhoneNumbers) primaryNumber?.formatPhoneNumber() else primaryNumber
+                    contact.getPrimaryNumber()?.toDisplayPhoneNumber(formatPhoneNumbers)
                 }
                 if (!number.isNullOrBlank()) {
                     Text(
