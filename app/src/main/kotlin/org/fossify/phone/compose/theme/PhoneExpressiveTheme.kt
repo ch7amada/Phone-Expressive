@@ -279,20 +279,6 @@ fun PhoneExpressiveTheme(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun expressiveAvatarShape(seed: Int): Shape {
-    val polygons = listOf(
-        MaterialShapes.Cookie9Sided,
-        MaterialShapes.Clover4Leaf,
-        MaterialShapes.Sunny,
-        MaterialShapes.SoftBurst,
-        MaterialShapes.Cookie7Sided,
-        MaterialShapes.Puffy,
-    )
-    return polygons[Math.floorMod(seed, polygons.size)].toShape()
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
 fun expressiveCallBackdropShape(): Shape = MaterialShapes.SoftBurst.toShape()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

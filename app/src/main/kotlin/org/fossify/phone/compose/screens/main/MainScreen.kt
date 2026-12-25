@@ -396,6 +396,17 @@ fun MainScreen(
                     } else {
                         null
                     },
+                    // Rows hide their overflow while selecting and favorite tiles never show one.
+                    onMoreOptions = if (selectedContactIds.size == 1) {
+                        {
+                            val source = if (currentTab == MainTab.FAVORITES) state.favorites else state.contacts
+                            val contact = source.find { it.rawId in selectedContactIds }
+                            selectedContactIds = emptySet()
+                            contact?.let(actions::onContactMoreClick)
+                        }
+                    } else {
+                        null
+                    },
                 )
             }
         }
@@ -796,6 +807,7 @@ private fun SelectionToolbar(
     onSendSms: () -> Unit,
     onBlock: (() -> Unit)?,
     onDelete: (() -> Unit)?,
+    onMoreOptions: (() -> Unit)?,
 ) {
     // Same surface and height as the navigation bar it replaces, so the list does not jump.
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -826,6 +838,14 @@ private fun SelectionToolbar(
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
                         contentDescription = stringResource(R.string.delete),
+                    )
+                }
+            }
+            if (onMoreOptions != null) {
+                IconButton(onClick = onMoreOptions) {
+                    Icon(
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(R.string.more_options),
                     )
                 }
             }

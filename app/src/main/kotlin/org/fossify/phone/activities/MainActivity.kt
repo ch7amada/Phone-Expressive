@@ -44,6 +44,7 @@ import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.blockContact
 import org.fossify.commons.extensions.convertToBitmap
 import org.fossify.commons.extensions.copyToClipboard
+import org.fossify.commons.extensions.formatPhoneNumber
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getVisibleContactSources
 import org.fossify.commons.extensions.hasPermission
@@ -162,7 +163,7 @@ class MainActivity : SimpleActivity() {
             hasContactsPermission = hasPermission(PERMISSION_READ_CONTACTS),
             hasCallLogPermission = hasPermission(PERMISSION_READ_CALL_LOG),
             areMultipleSimsAvailable = areMultipleSIMsAvailable(),
-            favoritesViewType = config.viewType,
+            favoritesViewType = config.favoritesViewType,
             favoritesColumnCount = config.contactsGridColumnCount,
             formatPhoneNumbers = config.formatPhoneNumbers,
             isCustomFavoritesOrder = config.isCustomOrderSelected,
@@ -249,7 +250,7 @@ class MainActivity : SimpleActivity() {
                 val actions = buildContactSheetActions(contact, modal.isBlocked, modal.showDelete)
                 ExpressiveActionSheet(
                     title = contact.getNameToDisplay(),
-                    subtitle = contact.getPrimaryNumber(),
+                    subtitle = contact.getPrimaryNumber()?.let(::formatNumberForDisplay),
                     actions = actions,
                     onDismiss = { activeModal = null },
                 )
@@ -315,7 +316,7 @@ class MainActivity : SimpleActivity() {
                     ),
                     selectedId = uiState.favoritesViewType,
                     onSelect = { newType ->
-                        config.viewType = newType
+                        config.favoritesViewType = newType
                         uiState = uiState.copy(favoritesViewType = newType)
                     },
                     onDismiss = { activeModal = null },
@@ -433,7 +434,7 @@ class MainActivity : SimpleActivity() {
             hasContactsPermission = hasPermission(PERMISSION_READ_CONTACTS),
             hasCallLogPermission = hasPermission(PERMISSION_READ_CALL_LOG),
             areMultipleSimsAvailable = areMultipleSIMsAvailable(),
-            favoritesViewType = config.viewType,
+            favoritesViewType = config.favoritesViewType,
             favoritesColumnCount = config.contactsGridColumnCount,
             formatPhoneNumbers = config.formatPhoneNumbers,
             isCustomFavoritesOrder = config.isCustomOrderSelected,
@@ -1087,6 +1088,14 @@ class MainActivity : SimpleActivity() {
         val orderList = Converters().jsonToStringList(favoritesOrder)
         val indexMap = orderList.withIndex().associate { it.value to it.index }
         return favorites.sortedBy { indexMap[it.contactId.toString()] ?: Int.MAX_VALUE }
+    }
+
+    private fun formatNumberForDisplay(number: String): String {
+        return if (uiState.formatPhoneNumbers) number.formatPhoneNumber() else number
+    }
+
+    private fun RecentCall.getDisplayName(): String {
+        return if (name == phoneNumber) formatNumberForDisplay(name) else name
     }
 
     private fun findContactByCall(recentCall: RecentCall): Contact? {

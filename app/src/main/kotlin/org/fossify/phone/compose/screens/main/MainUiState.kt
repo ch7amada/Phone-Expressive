@@ -10,7 +10,7 @@ import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.helpers.TAB_CALL_HISTORY
 import org.fossify.commons.helpers.TAB_CONTACTS
 import org.fossify.commons.helpers.TAB_FAVORITES
-import org.fossify.commons.helpers.VIEW_TYPE_LIST
+import org.fossify.commons.helpers.VIEW_TYPE_GRID
 import org.fossify.commons.helpers.getProperText
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.R
@@ -46,7 +46,7 @@ data class MainUiState(
     val hasContactsPermission: Boolean = false,
     val hasCallLogPermission: Boolean = false,
     val areMultipleSimsAvailable: Boolean = false,
-    val favoritesViewType: Int = VIEW_TYPE_LIST,
+    val favoritesViewType: Int = VIEW_TYPE_GRID,
     val favoritesColumnCount: Int = 3,
     val formatPhoneNumbers: Boolean = false,
     val isCustomFavoritesOrder: Boolean = false,

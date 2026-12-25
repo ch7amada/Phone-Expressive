@@ -10,6 +10,8 @@ import androidx.core.content.edit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.fossify.commons.helpers.BaseConfig
+import org.fossify.commons.helpers.VIEW_TYPE
+import org.fossify.commons.helpers.VIEW_TYPE_GRID
 import org.fossify.phone.extensions.getPhoneAccountHandleModel
 import org.fossify.phone.extensions.putPhoneAccountHandle
 import org.fossify.phone.models.SpeedDial
@@ -128,6 +130,13 @@ class Config(context: Context) : BaseConfig(context) {
         val formatted = PhoneNumberUtils.formatNumberToE164(decoded, regionHint)
         return formatted ?: PhoneNumberUtils.normalizeNumber(decoded)
     }
+
+    // Favorites start as a grid. A view type the user has saved always wins over that default.
+    var favoritesViewType: Int
+        get() = if (prefs.contains(VIEW_TYPE)) viewType else VIEW_TYPE_GRID
+        set(favoritesViewType) {
+            viewType = favoritesViewType
+        }
 
     var showTabs: Int
         get() = prefs.getInt(SHOW_TABS, ALL_TABS_MASK)
