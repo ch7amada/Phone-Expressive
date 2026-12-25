@@ -1,0 +1,5 @@
+- A cleaner design: visible cards, one accent color and a docked navigation bar
+- Call history: tap a call for its options, tap the phone icon to call, and filter missed calls
+- Favorites open as a grid unless you chose another view
+- Larger dialpad digits, and a calmer call screen
+- Fixes for text sizes, screen readers and right-to-left languages
